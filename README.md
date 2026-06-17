@@ -47,9 +47,9 @@ The target stays feasible by construction at every step.
 │   ├── run_small_lp_relax.py  # small suite, LP-relaxed solver
 │   └── run_large.py           # large suite, sparse LP-relaxed solver
 ├── results/                   # committed result artifacts (see below)
-│   ├── small_exact/{csv,txt,plots}
-│   ├── small_lp_relax/{csv,txt,plots}
-│   └── large/{csv,txt,plots}
+│   ├── small_exact/{csv,Predicted Formulations,plots}
+│   ├── small_lp_relax/{csv,Predicted Formulations,plots}
+│   └── large/{csv,Predicted Formulations,plots}
 ├── requirements.txt
 ├── setup.py
 ├── LICENSE                    # MIT
@@ -134,9 +134,11 @@ configurable in `RunConfig`. The defaults reproduce the paper.
 ## Result files
 
 The `results/` folders are where the committed result artifacts live, one set
-per study. After running a study, copy the generated `csv/`, `txt/`, and
-`plots/` contents from `outputs/<study-name>/` into the matching
-`results/<study-name>/` folder. Each study produces:
+per study. After running a study, copy the generated contents from
+`outputs/<study-name>/` into the matching `results/<study-name>/` folder: the
+`csv/` and `plots/` folders keep their names, and the generated `txt/` folder
+is placed under `results/<study-name>/Predicted Formulations/`. Each study
+produces:
 
 **CSV (`csv/`)**
 
@@ -147,9 +149,10 @@ per study. After running a study, copy the generated `csv/`, `txt/`, and
 * `v3_recovery_by_class.csv` — Variant-3 constraint-matrix recovery (MAE and
   masked fraction per class)
 
-**TXT (`txt/`)** — initial and learned mathematical formulations, one block
-per instance, for each variant (`*_v1_nobound`, `*_v2_boundknownA`,
-`*_v3_missingA`), in both human-readable `.txt` and flat `.csv` form.
+**Predicted Formulations (`Predicted Formulations/`)** — initial and learned
+mathematical formulations, one block per instance, for each variant
+(`*_v1_nobound`, `*_v2_boundknownA`, `*_v3_missingA`), in both human-readable
+`.txt` and flat `.csv` form.
 
 **Plots (`plots/`)** — 2D feasible-region figures, training-convergence
 curves, and per-class analysis figures (optimality rate, gap distribution,
