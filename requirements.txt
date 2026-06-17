@@ -1,0 +1,16 @@
+# Core numerical stack
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+
+# JAX / Flax / Optax for the neural networks
+jax>=0.4.20
+jaxlib>=0.4.20
+flax>=0.7.5
+optax>=0.1.7
+
+# Forward solver
+highspy>=1.7.0
+
+# Plotting (optional: only needed if make_plots=True)
+matplotlib>=3.7

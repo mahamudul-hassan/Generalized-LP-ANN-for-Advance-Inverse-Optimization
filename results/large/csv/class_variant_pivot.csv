@@ -1,0 +1,10 @@
+metric,problem_type,"V1: no-bound, known A","V2: bound b, known A","V3: bound b, missing A"
+optimality_pct,LP,0.0,0.0,0.0
+gap_pct_mean,LP,0.01106649,0.01328298,0.84612415
+time_mean_s,LP,811.0356,842.2253,911.1588
+optimality_pct,IP,100.0,100.0,33.3333
+gap_pct_mean,IP,0.00000000,0.00000000,0.17479932
+time_mean_s,IP,21.4171,21.1669,78.5572
+optimality_pct,MIP,0.0,0.0,0.0
+gap_pct_mean,MIP,0.07577915,0.16362591,1.52910917
+time_mean_s,MIP,111.4251,108.067,225.0237

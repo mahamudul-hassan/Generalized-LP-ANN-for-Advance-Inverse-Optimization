@@ -1,0 +1,10 @@
+problem_type,method,n_problems,n_optimal,optimality_pct,gap_pct_mean,gap_pct_median,time_mean_s
+LP,"LP-ANN (no bound, known A)",10,2,20.0,0.00544038,0.00160784,35.0124
+LP,"LP-ANN (bound b, known A)",10,1,10.0,0.00140279,0.00096608,40.7242
+LP,"LP-ANN+CMNet (bound b, missing A)",10,5,50.0,0.43940545,0.00341301,72.6929
+IP,"LP-ANN (no bound, known A)",10,8,80.0,0.04298383,0.00000000,11.0644
+IP,"LP-ANN (bound b, known A)",10,8,80.0,0.07530134,0.00000000,11.0463
+IP,"LP-ANN+CMNet (bound b, missing A)",10,8,80.0,0.58578726,0.00000000,42.5198
+MIP,"LP-ANN (no bound, known A)",10,1,10.0,0.06004167,0.01408475,39.2289
+MIP,"LP-ANN (bound b, known A)",10,1,10.0,0.03312383,0.01486660,39.2779
+MIP,"LP-ANN+CMNet (bound b, missing A)",10,2,20.0,0.06457002,0.01068532,99.6792

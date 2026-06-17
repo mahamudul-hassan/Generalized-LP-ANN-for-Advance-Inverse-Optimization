@@ -1,0 +1,2322 @@
+========================================================================
+  LP-ANN INVERSE OPTIMISATION — MATHEMATICAL FORMULATIONS
+  All 30 Benchmark Problems: Initial and Learned (LP-ANN)
+
+  NOTATION:
+    x_hat  : target solution to be certified as optimal
+    A      : constraint matrix  (fixed, given)
+    b0     : initial RHS  = 1.4 * A * x_hat  (40% slack)
+    c_init : initial objective  ~ Uniform[1, 200]  (unknown)
+    c*     : learned objective  from ObjectiveNet f_theta
+    b*     : learned RHS        from ConstraintNet g_phi
+    gap    : |c*^T x_hat - c*^T x*|  where x* = argmax c*^T x s.t. Ax<=b*
+    gap%   : 100 x gap / max(|c*^T x_hat|, 1)   [0% = optimal]
+    OBJ_TOL: 0.001   (problem declared optimal when gap < OBJ_TOL)
+========================================================================
+
+========================================================================
+  PROBLEM  1 / 30   [LP01]  LP
+  Name      : Wyndor Glass Co.
+  Reference : Hillier & Lieberman (2014)
+  Desc      : 2-product 3-resource production planning (2D viz)
+  Size      : 2 variables  x  3 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        2.0000      6.0000
+    var_types: [C, C]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (3 x 2):
+      row  1:    1.0000    0.0000
+      row  2:    0.0000    2.0000
+      row  3:    3.0000    2.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+        2.8000     16.8000     25.2000
+
+    A*x_hat  (resource usage at x_hat):
+        2.0000     12.0000     18.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       35.8748     23.9165
+
+    b*  (recovered RHS / tightened constraints):
+        2.0001     12.0001     18.0001
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0001      0.0001      0.0001
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 215.24842834
+      Obj(x*)      = c*^T x* (forward MIP) = 215.24957275
+      x*           = [2.0001  6.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00114441
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00053167%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM  2 / 30   [LP02]  LP
+  Name      : Stigler Diet (5-food)
+  Reference : Stigler (1945)
+  Desc      : 5-food 4-nutrient diet LP
+  Size      : 5 variables  x  4 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        2.0000      1.0000      1.0000      3.0000      2.0000
+    var_types: [C, C, C, C, C]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (4 x 5):
+      row  1:    1.8000    3.1000    4.2000    0.6000    0.8000
+      row  2:    0.7000    5.2000    7.1000    0.1000    0.3000
+      row  3:   12.1000    4.7000    0.4000   14.2000    2.1000
+      row  4:    3.1000    6.8000    5.3000    2.2000    1.4000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       20.0200     20.4400    106.5400     38.7800
+
+    A*x_hat  (resource usage at x_hat):
+       14.3000     14.6000     76.1000     27.7000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+      111.6370    107.9009     87.4062    119.6184     23.7935
+
+    b*  (recovered RHS / tightened constraints):
+       14.3409     14.6002     76.1001     27.7002
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0409      0.0002      0.0001      0.0002
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 825.02349854
+      Obj(x*)      = c*^T x* (forward MIP) = 825.04162598
+      x*           = [0.0000  2.4486  0.1990  4.5431  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.01812744
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00219720%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM  3 / 30   [LP03]  LP
+  Name      : Hitchcock Transport 2x3
+  Reference : Hitchcock (1941)
+  Desc      : 2-source 3-destination transport LP
+  Size      : 6 variables  x  5 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        3.0000      2.0000      2.0000      1.0000      3.0000      2.0000
+    var_types: [C, C, C, C, C, C]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (5 x 6):
+      row  1:    1.0000    1.0000    1.0000    0.0000    0.0000    0.0000
+      row  2:    0.0000    0.0000    0.0000    1.0000    1.0000    1.0000
+      row  3:    1.0000    0.0000    0.0000    1.0000    0.0000    0.0000
+      row  4:    0.0000    1.0000    0.0000    0.0000    1.0000    0.0000
+      row  5:    0.0000    0.0000    1.0000    0.0000    0.0000    1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+        9.8000      8.4000      5.6000      7.0000      5.6000
+
+    A*x_hat  (resource usage at x_hat):
+        7.0000      6.0000      4.0000      5.0000      4.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       77.3831     67.0970     72.7214     88.5907     78.3357     83.9646
+
+    b*  (recovered RHS / tightened constraints):
+        7.0000      6.0001      4.0001      5.0007      4.0001
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0000      0.0001      0.0001      0.0007      0.0001
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 1003.31317139
+      Obj(x*)      = c*^T x* (forward MIP) = 1003.36071777
+      x*           = [4.0001  3.0000  0.0000  0.0000  2.0000  4.0001]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.04754639
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00473894%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM  4 / 30   [LP04]  LP
+  Name      : Multi-Resource Production
+  Reference : Hillier & Lieberman (2014)
+  Desc      : 3-product 6-resource production LP
+  Size      : 3 variables  x  6 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        3.0000      4.0000      2.0000
+    var_types: [C, C, C]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (6 x 3):
+      row  1:    2.0000    1.0000    4.0000
+      row  2:    3.0000    2.0000    1.0000
+      row  3:    1.0000    3.0000    2.0000
+      row  4:    2.0000    2.0000    3.0000
+      row  5:    1.0000    1.0000    1.0000
+      row  6:    0.0000    2.0000    1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       25.2000     26.6000     26.6000     28.0000     12.6000     14.0000
+
+    A*x_hat  (resource usage at x_hat):
+       18.0000     19.0000     19.0000     20.0000      9.0000     10.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       65.2298     32.6222    130.4450
+
+    b*  (recovered RHS / tightened constraints):
+       18.0000     19.0238     19.0324     20.0214      9.0023     10.0115
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0000      0.0238      0.0324      0.0214      0.0023      0.0115
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 587.06835938
+      Obj(x*)      = c*^T x* (forward MIP) = 587.06927490
+      x*           = [2.9963  4.0055  2.0005]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00091553
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00015595%
+      Optimal flag = True  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM  5 / 30   [LP05]  LP
+  Name      : Alloy Blending
+  Reference : Williams (2013)
+  Desc      : 6-component alloy blending LP
+  Size      : 6 variables  x  6 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        2.0000      1.0000      3.0000      2.0000      1.0000      2.0000
+    var_types: [C, C, C, C, C, C]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (6 x 6):
+      row  1:    0.3000    0.2000    0.5000    0.1000    0.4000    0.2000
+      row  2:    0.1000    0.3000    0.2000    0.4000    0.1000    0.3000
+      row  3:    0.5000    0.1000    0.3000    0.2000    0.3000    0.4000
+      row  4:    1.0000    1.0000    1.0000    1.0000    1.0000    1.0000
+      row  5:    0.2000    0.4000    0.1000    0.3000    0.2000    0.5000
+      row  6:    0.4000    0.2000    0.3000    0.1000    0.5000    0.1000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+        4.6200      3.6400      4.9000     15.4000      4.0600      3.9200
+
+    A*x_hat  (resource usage at x_hat):
+        3.3000      2.6000      3.5000     11.0000      2.9000      2.8000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+      100.7220     97.6677     97.0818     94.1395    103.2774     96.2504
+
+    b*  (recovered RHS / tightened constraints):
+        3.3005      2.6001      3.5000     11.0000      2.9000      2.8000
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0005      0.0001      0.0000      0.0000      0.0000      0.0000
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 1074.41442871
+      Obj(x*)      = c*^T x* (forward MIP) = 1074.41870117
+      x*           = [1.9965  0.9974  3.0011  2.0001  1.0028  2.0022]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00427246
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00039765%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM  6 / 30   [LP06]  LP
+  Name      : Network Flow (8 arcs)
+  Reference : Ford & Fulkerson (1962)
+  Desc      : 7-node 8-arc network flow LP
+  Size      : 8 variables  x  7 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        3.0000      2.0000      2.0000      1.0000      1.0000      2.0000      2.0000      1.0000
+    var_types: [C, C, C, C, C, C, C, C]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (7 x 8):
+      row  1:    1.0000    1.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+      row  2:    1.0000    0.0000    1.0000    1.0000    0.0000    0.0000    0.0000    0.0000
+      row  3:    0.0000    1.0000    0.0000    0.0000    1.0000    1.0000    0.0000    0.0000
+      row  4:    0.0000    0.0000    1.0000    0.0000    1.0000    0.0000    1.0000    0.0000
+      row  5:    0.0000    0.0000    0.0000    1.0000    0.0000    1.0000    0.0000    1.0000
+      row  6:    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    1.0000    0.0000
+      row  7:    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+        7.0000      8.4000      7.0000      7.0000      5.6000      2.8000      1.4000
+
+    A*x_hat  (resource usage at x_hat):
+        5.0000      6.0000      5.0000      5.0000      4.0000      2.0000      1.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       97.1350     99.3673     87.0097     78.9888     89.2420     81.2272     48.0953     85.8638
+
+    b*  (recovered RHS / tightened constraints):
+        5.0000      6.0000      5.0000      5.0000      4.0000      2.0000      1.0000
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0000      0.0000      0.0000      0.0000      0.0000      0.0000      0.0000
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 1176.89868164
+      Obj(x*)      = c*^T x* (forward MIP) = 1176.91162109
+      x*           = [3.0000  2.0000  3.0000  0.0000  0.0000  3.0000  2.0000  1.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.01293945
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00109945%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM  7 / 30   [LP07]  LP
+  Name      : Multi-Period Inventory
+  Reference : Wagner & Whitin (1958)
+  Desc      : 10-product 8-period inventory LP
+  Size      : 10 variables  x  8 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        3.4000      3.5000      3.7000      1.5000      5.4000      4.0000      1.5000      4.7000
+        1.6000      2.9000
+    var_types: [C, C, C, C, C, C, C, C, C, C]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (8 x 10):
+      row  1:    2.9000    1.4000    2.5000    2.0000    1.2000    2.8000    2.7000    1.4000
+                2.9000    1.1000
+      row  2:    2.5000    2.2000    1.7000    0.6000    2.7000    1.9000    1.5000    1.4000
+                2.1000    1.4000
+      row  3:    1.8000    1.4000    0.6000    1.1000    2.6000    2.5000    2.2000    1.7000
+                2.9000    2.6000
+      row  4:    1.1000    1.9000    2.9000    2.5000    1.4000    1.7000    1.8000    2.8000
+                2.3000    1.5000
+      row  5:    1.7000    0.7000    1.7000    1.1000    0.7000    0.7000    1.0000    2.2000
+                0.9000    1.9000
+      row  6:    2.0000    2.9000    1.6000    2.4000    0.6000    2.1000    3.0000    0.6000
+                2.8000    0.9000
+      row  7:    2.2000    0.6000    0.7000    0.8000    2.8000    2.5000    2.2000    2.1000
+                1.2000    1.8000
+      row  8:    1.7000    2.9000    1.6000    2.4000    1.4000    2.8000    2.6000    3.0000
+                1.1000    2.7000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       88.4100     86.5480     87.3600     88.3680     58.1560     73.5280     82.3200    100.5200
+
+    A*x_hat  (resource usage at x_hat):
+       63.1500     61.8200     62.4000     63.1200     41.5400     52.5200     58.8000     71.8000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+      104.6868     95.2769    111.8893     87.7251     86.1943     99.5086     98.7361    112.7135
+      106.1096     89.0614
+
+    b*  (recovered RHS / tightened constraints):
+       63.1502     61.8201     62.4003     63.1201     41.5402     52.5202     58.8001     71.8004
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0002      0.0001      0.0003      0.0001      0.0002      0.0002      0.0001      0.0004
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 3204.37695312
+      Obj(x*)      = c*^T x* (forward MIP) = 3204.39233398
+      x*           = [4.5484  4.4504  0.9259  0.0000  3.5842  4.2689  0.7802  8.8849  3.6604  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.01538086
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00048000%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM  8 / 30   [LP08]  LP
+  Name      : Markowitz Portfolio LP
+  Reference : Markowitz (1952)
+  Desc      : 12-asset 10-constraint portfolio LP
+  Size      : 12 variables  x  10 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        1.3000      1.5000      3.8000      1.6000      1.9000      1.0000      2.1000      2.8000
+        2.1000      1.6000      2.6000      1.9000
+    var_types: [C, C, C, C, C, C, C, C, C, C, C, C]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (10 x 12):
+      row  1:    0.7600    0.9400    1.6500    1.4100    0.6700    0.9400    1.1700    1.6900
+                0.5000    1.8400    0.7000    1.5800
+      row  2:    1.1000    0.7600    1.1600    1.0200    0.3900    0.9500    1.8600    1.3500
+                0.3300    1.4300    1.4300    1.0400
+      row  3:    0.1600    1.1500    0.6400    1.1300    0.8200    0.8600    1.8800    1.8900
+                0.4300    0.5700    1.9700    1.1600
+      row  4:    1.4100    1.2200    0.3300    1.1500    0.1800    0.1000    0.1400    1.0600
+                0.2700    0.1700    0.2800    1.1000
+      row  5:    1.3000    0.5100    1.8400    0.4500    0.9200    1.3200    1.2900    0.4900
+                0.4700    0.5900    1.1800    1.6900
+      row  6:    0.4300    1.0300    0.5200    1.5800    0.8500    0.3900    1.3800    1.1300
+                1.3600    0.5100    0.6000    0.7100
+      row  7:    1.7000    0.6500    1.4100    1.2900    1.3700    0.9400    1.5300    1.0100
+                0.5900    1.0500    1.4000    0.3300
+      row  8:    1.4900    1.0700    1.8200    1.1000    1.7800    0.4400    0.3500    1.0400
+                0.1100    1.0400    0.3000    1.6800
+      row  9:    1.5500    0.9600    0.3400    1.6400    1.9900    1.0800    0.7400    0.8800
+                1.6000    0.4800    0.4200    0.4900
+      row 10:    1.7200    1.5000    1.9000    1.8600    1.1600    0.5800    1.3100    1.7200
+                1.6900    0.1500    1.9700    0.9500
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       40.7988     37.3268     37.7608     19.7652     35.7364     29.7584     38.3278     35.7756
+       31.3614     50.0486
+
+    A*x_hat  (resource usage at x_hat):
+       29.1420     26.6620     26.9720     14.1180     25.5260     21.2560     27.3770     25.5540
+       22.4010     35.7490
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+      108.2805     91.3276    105.0234    128.4310    113.7106     81.8684    101.9942    116.5276
+       83.4086     88.8423     77.1662    102.5389
+
+    b*  (recovered RHS / tightened constraints):
+       29.1420     26.6621     26.9721     14.1181     25.5261     21.2561     27.3771     25.5540
+       22.4010     35.7491
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0000      0.0001      0.0001      0.0001      0.0001      0.0002      0.0001      0.0000
+        0.0000      0.0001
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 2433.48022461
+      Obj(x*)      = c*^T x* (forward MIP) = 2433.50048828
+      x*           = [0.7524  0.3625  2.6825  4.2345  1.9406  0.0000  0.4990  0.0000  2.0920  3.0330  5.4471  3.4866]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.02026367
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00083270%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM  9 / 30   [LP09]  LP
+  Name      : Resource Allocation (15)
+  Reference : Dantzig (1963)
+  Desc      : 15-activity 12-resource allocation LP
+  Size      : 15 variables  x  12 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        2.6000      1.1000      2.6000      1.9000      2.7000      1.8000      4.6000      2.6000
+        1.2000      1.9000      2.1000      1.4000      3.1000      3.0000      3.3000
+    var_types: [C, C, C, C, C, C, C, C, C, C, C, C, C, C, C]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (12 x 15):
+      row  1:    1.9000    2.7000    4.2000    2.1000    4.3000    1.4000    2.7000    4.4000
+                1.8000    2.2000    2.4000    1.8000    4.7000    3.2000    4.4000
+      row  2:    3.1000    2.0000    2.1000    4.8000    1.8000    1.0000    3.5000    2.4000
+                2.9000    1.5000    3.0000    1.6000    3.5000    1.0000    3.3000
+      row  3:    3.3000    3.4000    3.7000    2.5000    3.9000    4.2000    4.6000    3.3000
+                4.8000    4.3000    3.3000    1.1000    4.0000    2.3000    4.1000
+      row  4:    2.9000    1.1000    1.1000    1.5000    1.3000    1.1000    2.8000    2.9000
+                2.3000    1.9000    1.2000    4.3000    3.2000    4.6000    4.1000
+      row  5:    2.6000    1.3000    2.2000    4.8000    4.4000    2.8000    2.0000    3.3000
+                4.1000    3.0000    2.8000    2.4000    1.9000    2.3000    2.8000
+      row  6:    1.4000    4.7000    4.6000    1.7000    1.9000    2.6000    3.1000    1.9000
+                2.6000    3.9000    3.5000    4.3000    3.6000    3.0000    4.3000
+      row  7:    3.9000    2.9000    1.0000    4.4000    2.9000    3.7000    2.4000    2.9000
+                2.1000    2.8000    4.1000    3.4000    1.2000    2.3000    1.7000
+      row  8:    4.2000    4.8000    2.1000    2.2000    4.7000    4.1000    3.2000    2.2000
+                2.5000    1.7000    4.9000    2.2000    3.3000    3.4000    2.8000
+      row  9:    3.0000    2.9000    4.0000    4.3000    4.6000    4.7000    4.1000    2.5000
+                1.5000    4.8000    2.4000    1.9000    4.5000    2.5000    2.4000
+      row 10:    2.8000    4.0000    3.2000    1.9000    2.7000    3.6000    1.9000    1.5000
+                3.2000    4.5000    4.5000    2.8000    1.8000    2.6000    2.8000
+      row 11:    4.0000    3.7000    3.8000    3.7000    4.7000    2.0000    1.2000    2.3000
+                2.0000    3.6000    3.4000    4.0000    4.3000    3.2000    2.2000
+      row 12:    2.7000    1.9000    3.0000    1.4000    4.4000    2.6000    4.9000    3.6000
+                1.5000    3.4000    4.4000    3.7000    3.2000    3.6000    1.7000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+      158.7600    130.8300    181.6500    129.5420    139.4680    155.7640    132.7200    161.8680
+      173.3060    137.7600    155.8760    163.8560
+
+    A*x_hat  (resource usage at x_hat):
+      113.4000     93.4500    129.7500     92.5300     99.6200    111.2600     94.8000    115.6200
+      123.7900     98.4000    111.3400    117.0400
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+      105.3483    100.8127     81.8505     92.3098    101.6883     99.3276    101.1800     87.8213
+       94.8426    100.1213    113.8609     96.6384     97.1163     98.4874    105.9985
+
+    b*  (recovered RHS / tightened constraints):
+      113.4023     93.4513    129.7509     92.5308     99.6204    111.2605     94.8011    115.6209
+      123.7902     98.4012    111.3413    117.0420
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0023      0.0013      0.0009      0.0008      0.0004      0.0005      0.0011      0.0009
+        0.0002      0.0012      0.0013      0.0020
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 3544.87182617
+      Obj(x*)      = c*^T x* (forward MIP) = 3544.93164062
+      x*           = [0.0000  0.0000  0.0000  1.6841  1.4711  3.6133  2.4764  3.5616  1.9823  2.2980  4.4630  1.7044  7.5330  2.5166  2.3324]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.05981445
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00168735%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 10 / 30   [LP10]  LP
+  Name      : Large Production LP (20)
+  Reference : Dantzig (1963)
+  Desc      : 20-product 15-resource large LP
+  Size      : 20 variables  x  15 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        5.6000      1.0000      2.8000      1.2000      1.2000      7.0000      1.5000      6.6000
+        2.9000      7.9000      2.2000      4.4000      1.9000      1.9000      4.9000      8.0000
+        4.8000      1.1000      7.6000      5.2000
+    var_types: [C, C, C, C, C, C, C, C, C, C, C, C, C, C, C, C, C, C, C, C]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (15 x 20):
+      row  1:    1.6000    2.1000    1.6000    2.4000    1.9000    1.8000    0.6000    2.2000
+                0.9000    0.9000    1.2000    3.6000    3.5000    2.5000    0.5000    2.0000
+                1.9000    1.1000    1.9000    2.0000
+      row  2:    1.7000    3.2000    1.9000    1.6000    1.7000    3.9000    3.2000    0.6000
+                1.6000    3.9000    3.3000    1.2000    3.7000    2.7000    0.6000    0.5000
+                1.8000    3.1000    2.1000    2.7000
+      row  3:    1.2000    2.7000    0.9000    1.7000    3.0000    2.0000    2.7000    0.9000
+                3.2000    0.6000    1.3000    1.4000    2.8000    2.9000    1.0000    0.7000
+                1.1000    0.8000    2.4000    2.9000
+      row  4:    3.8000    3.7000    2.2000    3.1000    3.7000    1.5000    2.2000    3.6000
+                0.6000    2.9000    3.3000    2.6000    3.9000    2.9000    3.6000    2.5000
+                3.7000    2.5000    3.2000    1.1000
+      row  5:    2.7000    1.5000    0.9000    4.0000    1.9000    0.6000    0.5000    3.0000
+                1.3000    3.1000    0.9000    3.6000    2.4000    0.9000    2.6000    0.7000
+                1.2000    2.8000    2.7000    2.4000
+      row  6:    1.0000    2.8000    1.3000    2.5000    3.2000    1.9000    3.2000    2.2000
+                1.7000    2.6000    2.5000    0.7000    2.7000    2.7000    1.0000    1.0000
+                2.1000    3.8000    2.3000    2.7000
+      row  7:    1.7000    3.7000    2.2000    3.2000    2.7000    2.6000    1.3000    0.8000
+                3.3000    1.8000    3.1000    0.9000    0.7000    3.5000    1.7000    1.6000
+                2.1000    2.5000    3.3000    1.7000
+      row  8:    3.2000    1.7000    2.3000    3.0000    1.9000    3.7000    3.7000    3.2000
+                1.3000    1.6000    3.5000    2.6000    3.7000    3.4000    0.8000    1.6000
+                1.7000    1.1000    1.4000    0.5000
+      row  9:    3.2000    2.4000    3.1000    2.4000    1.5000    1.5000    1.7000    3.6000
+                2.2000    1.0000    1.7000    3.7000    2.1000    3.9000    2.3000    3.8000
+                3.7000    1.0000    3.4000    0.5000
+      row 10:    2.2000    0.6000    1.7000    2.9000    2.9000    3.0000    2.3000    2.7000
+                0.7000    2.8000    1.0000    3.4000    1.8000    3.9000    1.6000    1.9000
+                0.6000    1.6000    3.2000    3.0000
+      row 11:    2.4000    3.4000    1.7000    1.1000    2.8000    3.7000    0.8000    1.7000
+                0.7000    3.9000    1.2000    3.0000    3.9000    0.8000    2.6000    3.3000
+                1.7000    3.5000    3.0000    3.5000
+      row 12:    2.8000    1.8000    3.0000    1.3000    1.0000    0.8000    3.8000    1.9000
+                3.5000    3.4000    3.5000    2.9000    1.7000    1.5000    2.9000    1.6000
+                2.8000    2.3000    3.1000    1.2000
+      row 13:    3.0000    1.2000    4.0000    1.1000    1.8000    1.3000    4.0000    2.0000
+                2.2000    2.7000    3.0000    2.9000    1.4000    1.9000    3.8000    1.1000
+                1.8000    3.5000    2.6000    1.8000
+      row 14:    2.1000    0.9000    1.2000    4.0000    2.3000    0.8000    1.6000    1.2000
+                0.7000    3.9000    1.6000    3.8000    1.7000    3.8000    2.3000    1.8000
+                1.7000    2.0000    2.3000    1.4000
+      row 15:    2.0000    1.2000    2.9000    1.8000    3.2000    1.2000    3.4000    3.6000
+                3.6000    3.5000    0.6000    3.2000    0.5000    1.4000    1.0000    2.2000
+                2.7000    0.5000    3.5000    2.7000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+      198.7160    234.0800    175.5880    309.8480    228.9000    216.2860    227.2480    242.0320
+      287.2240    261.3100    300.1040    264.3340    256.6900    229.3480    276.5420
+
+    A*x_hat  (resource usage at x_hat):
+      141.9400    167.2000    125.4200    221.3200    163.5000    154.4900    162.3200    172.8800
+      205.1600    186.6500    214.3600    188.8100    183.3500    163.8200    197.5300
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+      105.2472    107.5812     91.5773     98.0410    109.4358     95.3945    109.7255     98.9483
+       85.1192    105.3548     95.4183    109.9718    119.8803    111.4503     87.7244     79.6348
+       92.0604     96.5350    118.1564     91.0097
+
+    b*  (recovered RHS / tightened constraints):
+      141.9403    167.2014    125.4202    221.3201    163.5003    154.4915    162.3203    172.8801
+      205.1616    186.6503    214.3616    188.8124    183.3522    163.8202    197.5320
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0003      0.0014      0.0003      0.0001      0.0003      0.0015      0.0003      0.0001
+        0.0016      0.0003      0.0016      0.0024      0.0022      0.0002      0.0020
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 7886.48144531
+      Obj(x*)      = c*^T x* (forward MIP) = 7886.63183594
+      x*           = [5.8019  0.0000  7.7045  2.4046  0.7760  3.4090  0.0000  6.7517  3.9391  9.9560  2.0020  0.0000  5.8622  2.6419  3.9405  10.7594  0.0000  0.0000  8.5897  5.1274]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.15039062
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00190694%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 11 / 30   [IP01]  IP
+  Name      : 2D Integer Knapsack
+  Reference : Pisinger (1995)
+  Desc      : 2-item 2-resource integer knapsack (2D viz)
+  Size      : 2 variables  x  2 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        2.0000      1.0000
+    var_types: [I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (2 x 2):
+      row  1:    3.0000    5.0000
+      row  2:    4.0000    2.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       15.4000     14.0000
+
+    A*x_hat  (resource usage at x_hat):
+       11.0000     10.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+        1.0001      1.0001
+
+    b*  (recovered RHS / tightened constraints):
+       11.0022     10.0053
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0022      0.0053
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 3.00028729
+      Obj(x*)      = c*^T x* (forward MIP) = 3.00028729
+      x*           = [2.0016  0.9995]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00000000
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00000000%
+      Optimal flag = True  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 12 / 30   [IP02]  IP
+  Name      : 0-1 Knapsack (5 items)
+  Reference : Pisinger (1995)
+  Desc      : 5-item 0-1 knapsack
+  Size      : 5 variables  x  3 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        1.0000      0.0000      1.0000      1.0000      0.0000
+    var_types: [I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (3 x 5):
+      row  1:    3.0000    5.0000    2.0000    4.0000    6.0000
+      row  2:    2.0000    3.0000    4.0000    1.0000    5.0000
+      row  3:    1.0000    1.0000    1.0000    1.0000    1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       12.6000      9.8000      4.2000
+
+    A*x_hat  (resource usage at x_hat):
+        9.0000      7.0000      3.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       74.5898    110.2187     77.3421     81.8039    117.1598
+
+    b*  (recovered RHS / tightened constraints):
+        9.0020      7.0015      3.0009
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0020      0.0015      0.0009
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 233.73573303
+      Obj(x*)      = c*^T x* (forward MIP) = 233.73573303
+      x*           = [1.0034  0.0000  0.9991  0.9984  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00000000
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00000000%
+      Optimal flag = True  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 13 / 30   [IP03]  IP
+  Name      : Weingartner Cap. Budgeting
+  Reference : Weingartner (1963)
+  Desc      : 7-project 5-period binary capital budgeting
+  Size      : 7 variables  x  5 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        1.0000      0.0000      1.0000      0.0000      1.0000      1.0000      0.0000
+    var_types: [I, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (5 x 7):
+      row  1:    4.0000    6.0000    3.0000    7.0000    2.0000    5.0000    8.0000
+      row  2:    3.0000    4.0000    5.0000    2.0000    6.0000    3.0000    4.0000
+      row  3:    5.0000    3.0000    4.0000    6.0000    3.0000    7.0000    2.0000
+      row  4:    2.0000    5.0000    6.0000    3.0000    4.0000    2.0000    5.0000
+      row  5:    6.0000    2.0000    3.0000    5.0000    5.0000    4.0000    3.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       19.6000     23.8000     26.6000     19.6000     25.2000
+
+    A*x_hat  (resource usage at x_hat):
+       14.0000     17.0000     19.0000     14.0000     18.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       96.1976     53.0854    124.1416     87.2123     94.1510    110.1710    105.1888
+
+    b*  (recovered RHS / tightened constraints):
+       14.0006     17.0035     19.0005     14.0006     18.0006
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0006      0.0035      0.0005      0.0006      0.0006
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 424.66128540
+      Obj(x*)      = c*^T x* (forward MIP) = 424.66128540
+      x*           = [1.0003  0.0000  1.0002  0.0000  0.9997  0.9998  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00000000
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00000000%
+      Optimal flag = True  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 14 / 30   [IP04]  IP
+  Name      : Set Covering (8x6)
+  Reference : Balas & Ho (1980)
+  Desc      : 8-facility binary set covering, 6 coverage constraints
+  Size      : 8 variables  x  6 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        1.0000      0.0000      1.0000      1.0000      0.0000      1.0000      0.0000      1.0000
+    var_types: [I, I, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (6 x 8):
+      row  1:    1.0000    0.0000    1.0000    0.0000    1.0000    0.0000    0.0000    1.0000
+      row  2:    0.0000    1.0000    0.0000    1.0000    0.0000    1.0000    1.0000    0.0000
+      row  3:    1.0000    1.0000    0.0000    0.0000    1.0000    0.0000    0.0000    1.0000
+      row  4:    0.0000    0.0000    1.0000    1.0000    0.0000    1.0000    1.0000    0.0000
+      row  5:    1.0000    0.0000    0.0000    1.0000    1.0000    0.0000    1.0000    0.0000
+      row  6:    0.0000    1.0000    1.0000    0.0000    0.0000    1.0000    0.0000    1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+        4.2000      2.8000      2.8000      4.2000      2.8000      4.2000
+
+    A*x_hat  (resource usage at x_hat):
+        3.0000      2.0000      2.0000      3.0000      2.0000      3.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+      102.5965     94.4474    115.3885    117.9587     45.1450    115.4393    112.6721    100.0682
+
+    b*  (recovered RHS / tightened constraints):
+        3.0000      2.0000      2.0000      3.0000      2.0000      3.0000
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0000      0.0000      0.0000      0.0000      0.0000      0.0000
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 551.45111084
+      Obj(x*)      = c*^T x* (forward MIP) = 551.46002197
+      x*           = [2.0000  0.0000  1.0000  0.0000  0.0000  2.0000  0.0000  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00891113
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00161594%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 15 / 30   [IP05]  IP
+  Name      : p-Median Location (9)
+  Reference : ReVelle & Swain (1970)
+  Desc      : 9-facility p-median location, 6 demand zone constraints
+  Size      : 9 variables  x  6 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        1.0000      0.0000      1.0000      0.0000      1.0000      0.0000      1.0000      0.0000
+        1.0000
+    var_types: [I, I, I, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (6 x 9):
+      row  1:    2.0000    3.0000    1.0000    4.0000    2.0000    3.0000    1.0000    2.0000
+                3.0000
+      row  2:    3.0000    1.0000    4.0000    2.0000    3.0000    1.0000    2.0000    3.0000
+                1.0000
+      row  3:    1.0000    4.0000    2.0000    3.0000    1.0000    4.0000    3.0000    1.0000
+                2.0000
+      row  4:    1.0000    1.0000    0.0000    1.0000    1.0000    0.0000    1.0000    1.0000
+                0.0000
+      row  5:    0.0000    1.0000    1.0000    0.0000    1.0000    1.0000    0.0000    1.0000
+                1.0000
+      row  6:    1.0000    0.0000    1.0000    1.0000    0.0000    1.0000    1.0000    0.0000
+                1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       12.6000     18.2000     12.6000      4.2000      4.2000      5.6000
+
+    A*x_hat  (resource usage at x_hat):
+        9.0000     13.0000      9.0000      3.0000      3.0000      4.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       86.9640     81.5221     93.9816    101.5898    106.3656     94.7113    121.5020     90.8152
+       97.4715
+
+    b*  (recovered RHS / tightened constraints):
+        9.0003     13.0003      9.0003      3.0003      3.0002      4.0006
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0003      0.0003      0.0003      0.0003      0.0002      0.0006
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 506.28466797
+      Obj(x*)      = c*^T x* (forward MIP) = 506.28466797
+      x*           = [0.9998  0.0000  0.9999  0.0000  1.0003  0.0000  1.0001  0.0000  1.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00000000
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00000000%
+      Optimal flag = True  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 16 / 30   [IP06]  IP
+  Name      : Multi-Dim Knapsack (10)
+  Reference : Shih (1979)
+  Desc      : 10-item 8-resource multidimensional 0-1 knapsack
+  Size      : 10 variables  x  8 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        1.0000      1.0000      1.0000      1.0000      1.0000      0.0000      0.0000      1.0000
+        0.0000      1.0000
+    var_types: [I, I, I, I, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (8 x 10):
+      row  1:    3.0000    3.0000    4.0000    1.0000    2.0000    2.0000    2.0000    5.0000
+                5.0000    4.0000
+      row  2:    1.0000    5.0000    2.0000    5.0000    4.0000    3.0000    4.0000    2.0000
+                2.0000    2.0000
+      row  3:    5.0000    5.0000    4.0000    3.0000    1.0000    4.0000    4.0000    2.0000
+                5.0000    5.0000
+      row  4:    4.0000    3.0000    2.0000    3.0000    3.0000    5.0000    2.0000    3.0000
+                3.0000    3.0000
+      row  5:    3.0000    5.0000    5.0000    3.0000    3.0000    5.0000    2.0000    5.0000
+                4.0000    1.0000
+      row  6:    1.0000    4.0000    5.0000    5.0000    3.0000    3.0000    2.0000    4.0000
+                5.0000    4.0000
+      row  7:    1.0000    4.0000    2.0000    2.0000    2.0000    3.0000    5.0000    4.0000
+                4.0000    3.0000
+      row  8:    3.0000    1.0000    3.0000    1.0000    5.0000    4.0000    1.0000    5.0000
+                2.0000    1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       30.8000     29.4000     35.0000     29.4000     35.0000     36.4000     25.2000     26.6000
+
+    A*x_hat  (resource usage at x_hat):
+       22.0000     21.0000     25.0000     21.0000     25.0000     26.0000     18.0000     19.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       71.3344    120.8633    111.2036    110.7812     68.3098     88.9778     75.1671     88.2434
+      123.2716    110.3013
+
+    b*  (recovered RHS / tightened constraints):
+       22.0024     21.0021     25.0054     21.0025     25.7735     26.0052     18.0043     19.3751
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0024      0.0021      0.0054      0.0025      0.7735      0.0052      0.0043      0.3751
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 681.03686523
+      Obj(x*)      = c*^T x* (forward MIP) = 681.03686523
+      x*           = [1.0704  1.0475  1.0418  1.0733  0.8638  0.0000  0.0000  1.1026  0.0000  0.7920]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00000000
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00000000%
+      Optimal flag = True  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 17 / 30   [IP07]  IP
+  Name      : Generalized Assignment (12)
+  Reference : Ross & Soland (1975)
+  Desc      : 12-task 8-agent binary generalized assignment
+  Size      : 12 variables  x  8 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        1.0000      0.0000      1.0000      0.0000      1.0000      0.0000      1.0000      0.0000
+        1.0000      0.0000      1.0000      0.0000
+    var_types: [I, I, I, I, I, I, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (8 x 12):
+      row  1:    3.0000    4.0000    2.0000    3.0000    3.0000    1.0000    1.0000    2.0000
+                3.0000    1.0000    2.0000    1.0000
+      row  2:    1.0000    2.0000    3.0000    3.0000    4.0000    1.0000    1.0000    4.0000
+                2.0000    3.0000    4.0000    2.0000
+      row  3:    3.0000    2.0000    2.0000    2.0000    2.0000    3.0000    1.0000    3.0000
+                3.0000    4.0000    2.0000    2.0000
+      row  4:    2.0000    1.0000    3.0000    3.0000    3.0000    2.0000    4.0000    4.0000
+                4.0000    4.0000    2.0000    2.0000
+      row  5:    1.0000    2.0000    2.0000    4.0000    1.0000    2.0000    1.0000    4.0000
+                1.0000    3.0000    3.0000    1.0000
+      row  6:    2.0000    1.0000    2.0000    1.0000    1.0000    4.0000    3.0000    1.0000
+                4.0000    4.0000    4.0000    1.0000
+      row  7:    4.0000    3.0000    4.0000    2.0000    1.0000    4.0000    1.0000    1.0000
+                3.0000    2.0000    2.0000    1.0000
+      row  8:    3.0000    2.0000    4.0000    3.0000    1.0000    2.0000    4.0000    3.0000
+                3.0000    2.0000    2.0000    3.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       19.6000     21.0000     18.2000     25.2000     12.6000     22.4000     21.0000     23.8000
+
+    A*x_hat  (resource usage at x_hat):
+       14.0000     15.0000     13.0000     18.0000      9.0000     16.0000     15.0000     17.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       94.2028     87.6232    129.2020     85.8081     87.5282     91.4272     77.2393    113.3059
+      102.2882     97.7844    154.4211     37.9581
+
+    b*  (recovered RHS / tightened constraints):
+       14.0011     15.0019     13.0012     18.0015      9.0004     16.0010     15.0014     17.0007
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0011      0.0019      0.0012      0.0015      0.0004      0.0010      0.0014      0.0007
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 644.88140869
+      Obj(x*)      = c*^T x* (forward MIP) = 644.88140869
+      x*           = [0.9996  0.0000  1.0004  0.0000  1.0001  0.0000  0.9997  0.0000  1.0006  0.0000  0.9999  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00000000
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00000000%
+      Optimal flag = True  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 18 / 30   [IP08]  IP
+  Name      : Bin Packing IP (15)
+  Reference : Martello & Toth (1990)
+  Desc      : 15-item 10-bin integer packing
+  Size      : 15 variables  x  10 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        1.0000      1.0000      1.0000      1.0000      1.0000      1.0000      1.0000      1.0000
+        0.0000      0.0000      0.0000      0.0000      0.0000      0.0000      0.0000
+    var_types: [I, I, I, I, I, I, I, I, I, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (10 x 15):
+      row  1:    1.0000    2.0000    3.0000    2.0000    3.0000    2.0000    1.0000    1.0000
+                3.0000    1.0000    3.0000    2.0000    2.0000    3.0000    3.0000
+      row  2:    1.0000    3.0000    1.0000    3.0000    2.0000    3.0000    1.0000    1.0000
+                3.0000    3.0000    1.0000    2.0000    3.0000    3.0000    3.0000
+      row  3:    1.0000    2.0000    2.0000    3.0000    1.0000    1.0000    1.0000    1.0000
+                2.0000    2.0000    2.0000    3.0000    2.0000    2.0000    3.0000
+      row  4:    1.0000    1.0000    2.0000    3.0000    1.0000    1.0000    3.0000    3.0000
+                1.0000    3.0000    3.0000    1.0000    1.0000    3.0000    3.0000
+      row  5:    3.0000    2.0000    2.0000    2.0000    2.0000    2.0000    2.0000    1.0000
+                2.0000    2.0000    3.0000    2.0000    2.0000    3.0000    2.0000
+      row  6:    2.0000    2.0000    3.0000    3.0000    2.0000    2.0000    1.0000    3.0000
+                1.0000    3.0000    2.0000    3.0000    2.0000    2.0000    3.0000
+      row  7:    2.0000    1.0000    3.0000    1.0000    2.0000    3.0000    3.0000    1.0000
+                2.0000    3.0000    2.0000    3.0000    3.0000    3.0000    2.0000
+      row  8:    2.0000    3.0000    1.0000    2.0000    3.0000    1.0000    3.0000    2.0000
+                2.0000    2.0000    1.0000    2.0000    3.0000    2.0000    1.0000
+      row  9:    3.0000    3.0000    2.0000    1.0000    1.0000    3.0000    3.0000    2.0000
+                2.0000    1.0000    3.0000    1.0000    2.0000    2.0000    3.0000
+      row 10:    3.0000    1.0000    3.0000    1.0000    2.0000    1.0000    3.0000    1.0000
+                1.0000    1.0000    2.0000    3.0000    2.0000    1.0000    1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       21.0000     21.0000     16.8000     21.0000     22.4000     25.2000     22.4000     23.8000
+       25.2000     21.0000
+
+    A*x_hat  (resource usage at x_hat):
+       15.0000     15.0000     12.0000     15.0000     16.0000     18.0000     16.0000     17.0000
+       18.0000     15.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       82.6909    101.0296    106.7683    109.0941    110.5171     93.7226    104.7467     81.7584
+       89.2399    106.8729     86.2708     86.0772    109.9708     97.4572    101.8835
+
+    b*  (recovered RHS / tightened constraints):
+       15.0003     15.0003     12.0002     15.0003     16.0003     18.0004     16.0000     17.0001
+       18.0016     15.0003
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0003      0.0003      0.0002      0.0003      0.0003      0.0004      0.0000      0.0001
+        0.0016      0.0003
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 790.32775879
+      Obj(x*)      = c*^T x* (forward MIP) = 790.32775879
+      x*           = [1.0001  0.9996  0.9998  1.0003  1.0003  1.0000  0.9999  1.0000  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00000000
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00000000%
+      Optimal flag = True  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 19 / 30   [IP09]  IP
+  Name      : Max-Weight Clique (18)
+  Reference : Balas & Yu (1986)
+  Desc      : 18-variable 12-constraint maximum weight clique IP
+  Size      : 18 variables  x  12 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        1.0000      0.0000      0.0000      1.0000      0.0000      0.0000      1.0000      0.0000
+        0.0000      1.0000      0.0000      0.0000      1.0000      0.0000      0.0000      1.0000
+        0.0000      0.0000
+    var_types: [I, I, I, I, I, I, I, I, I, I, I, I, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (12 x 18):
+      row  1:    3.0000    2.0000    2.0000    2.0000    1.0000    3.0000    1.0000    1.0000
+                1.0000    1.0000    3.0000    1.0000    2.0000    1.0000    1.0000    2.0000
+                1.0000    1.0000
+      row  2:    1.0000    3.0000    3.0000    2.0000    3.0000    1.0000    3.0000    1.0000
+                2.0000    2.0000    3.0000    1.0000    1.0000    1.0000    3.0000    3.0000
+                2.0000    3.0000
+      row  3:    2.0000    2.0000    1.0000    2.0000    2.0000    2.0000    3.0000    3.0000
+                3.0000    1.0000    3.0000    1.0000    1.0000    3.0000    1.0000    1.0000
+                3.0000    1.0000
+      row  4:    3.0000    1.0000    1.0000    1.0000    3.0000    1.0000    2.0000    2.0000
+                2.0000    1.0000    2.0000    1.0000    2.0000    1.0000    2.0000    3.0000
+                3.0000    2.0000
+      row  5:    3.0000    1.0000    1.0000    2.0000    1.0000    3.0000    3.0000    2.0000
+                2.0000    2.0000    3.0000    3.0000    2.0000    1.0000    1.0000    3.0000
+                1.0000    1.0000
+      row  6:    2.0000    3.0000    2.0000    1.0000    1.0000    2.0000    3.0000    3.0000
+                2.0000    1.0000    1.0000    3.0000    3.0000    1.0000    3.0000    3.0000
+                2.0000    2.0000
+      row  7:    3.0000    1.0000    2.0000    2.0000    3.0000    3.0000    2.0000    3.0000
+                1.0000    3.0000    2.0000    1.0000    3.0000    1.0000    2.0000    3.0000
+                2.0000    2.0000
+      row  8:    1.0000    1.0000    3.0000    2.0000    2.0000    3.0000    3.0000    1.0000
+                3.0000    3.0000    2.0000    3.0000    2.0000    2.0000    1.0000    3.0000
+                3.0000    3.0000
+      row  9:    2.0000    2.0000    3.0000    1.0000    3.0000    1.0000    1.0000    2.0000
+                1.0000    1.0000    2.0000    3.0000    2.0000    1.0000    1.0000    2.0000
+                2.0000    1.0000
+      row 10:    3.0000    2.0000    1.0000    2.0000    2.0000    1.0000    3.0000    3.0000
+                3.0000    1.0000    1.0000    1.0000    2.0000    2.0000    2.0000    3.0000
+                2.0000    2.0000
+      row 11:    3.0000    3.0000    2.0000    3.0000    3.0000    1.0000    1.0000    2.0000
+                3.0000    3.0000    2.0000    3.0000    2.0000    2.0000    2.0000    2.0000
+                2.0000    3.0000
+      row 12:    3.0000    2.0000    1.0000    2.0000    3.0000    2.0000    3.0000    1.0000
+                1.0000    3.0000    3.0000    1.0000    1.0000    1.0000    2.0000    2.0000
+                3.0000    1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       15.4000     16.8000     14.0000     16.8000     21.0000     18.2000     22.4000     19.6000
+       12.6000     19.6000     19.6000     19.6000
+
+    A*x_hat  (resource usage at x_hat):
+       11.0000     12.0000     10.0000     12.0000     15.0000     13.0000     16.0000     14.0000
+        9.0000     14.0000     14.0000     14.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+      135.1427    101.8144     75.9212     96.7974    111.0928     93.6318    136.2454    104.6896
+      107.1314     78.6507    101.1040     89.7584     95.9372     68.3494     76.0945    109.6101
+      100.8085     76.7074
+
+    b*  (recovered RHS / tightened constraints):
+       11.0043     12.0028     10.0005     12.0014     15.0021     13.0007     16.0014     14.0007
+        9.0004     14.0014     14.0005     14.0029
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0043      0.0028      0.0005      0.0014      0.0021      0.0007      0.0014      0.0007
+        0.0004      0.0014      0.0005      0.0029
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 652.38354492
+      Obj(x*)      = c*^T x* (forward MIP) = 652.38354492
+      x*           = [1.0008  0.0000  0.0000  0.9987  0.0000  0.0000  1.0004  0.0000  0.0000  1.0009  0.0000  0.0000  0.9995  0.0000  0.0000  0.9999  0.0000  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00000000
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00000000%
+      Optimal flag = True  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 20 / 30   [IP10]  IP
+  Name      : Large Integer Program (20)
+  Reference : Wolsey (1998)
+  Desc      : 20-variable 15-constraint large general IP
+  Size      : 20 variables  x  15 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        2.0000      1.0000      0.0000      0.0000      1.0000      1.0000      1.0000      3.0000
+        3.0000      0.0000      3.0000      1.0000      3.0000      3.0000      1.0000      3.0000
+        2.0000      0.0000      3.0000      3.0000
+    var_types: [I, I, I, I, I, I, I, I, I, I, I, I, I, I, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (15 x 20):
+      row  1:    1.0000    4.0000    4.0000    2.0000    1.0000    3.0000    4.0000    4.0000
+                5.0000    2.0000    1.0000    5.0000    2.0000    2.0000    4.0000    2.0000
+                5.0000    4.0000    1.0000    1.0000
+      row  2:    5.0000    5.0000    3.0000    5.0000    2.0000    1.0000    3.0000    1.0000
+                4.0000    1.0000    5.0000    3.0000    2.0000    4.0000    2.0000    5.0000
+                5.0000    5.0000    3.0000    3.0000
+      row  3:    3.0000    3.0000    2.0000    2.0000    1.0000    3.0000    1.0000    2.0000
+                4.0000    5.0000    5.0000    5.0000    1.0000    4.0000    3.0000    1.0000
+                2.0000    2.0000    1.0000    5.0000
+      row  4:    5.0000    3.0000    5.0000    5.0000    4.0000    1.0000    2.0000    2.0000
+                3.0000    4.0000    3.0000    5.0000    4.0000    1.0000    2.0000    2.0000
+                2.0000    1.0000    3.0000    5.0000
+      row  5:    5.0000    1.0000    5.0000    3.0000    1.0000    2.0000    2.0000    3.0000
+                3.0000    1.0000    4.0000    1.0000    5.0000    3.0000    1.0000    3.0000
+                4.0000    1.0000    5.0000    3.0000
+      row  6:    3.0000    3.0000    1.0000    3.0000    2.0000    5.0000    2.0000    2.0000
+                5.0000    1.0000    2.0000    3.0000    4.0000    1.0000    4.0000    3.0000
+                1.0000    3.0000    5.0000    1.0000
+      row  7:    5.0000    5.0000    4.0000    1.0000    3.0000    1.0000    3.0000    2.0000
+                5.0000    5.0000    5.0000    5.0000    1.0000    4.0000    5.0000    2.0000
+                2.0000    1.0000    5.0000    5.0000
+      row  8:    3.0000    5.0000    5.0000    3.0000    4.0000    5.0000    1.0000    2.0000
+                4.0000    3.0000    2.0000    4.0000    5.0000    4.0000    3.0000    4.0000
+                1.0000    2.0000    5.0000    2.0000
+      row  9:    1.0000    1.0000    4.0000    1.0000    2.0000    3.0000    4.0000    2.0000
+                5.0000    5.0000    1.0000    1.0000    3.0000    3.0000    4.0000    4.0000
+                2.0000    2.0000    2.0000    5.0000
+      row 10:    1.0000    4.0000    2.0000    2.0000    5.0000    1.0000    4.0000    4.0000
+                1.0000    2.0000    1.0000    2.0000    4.0000    5.0000    4.0000    4.0000
+                2.0000    3.0000    1.0000    2.0000
+      row 11:    1.0000    3.0000    4.0000    5.0000    4.0000    2.0000    4.0000    3.0000
+                3.0000    2.0000    4.0000    4.0000    2.0000    2.0000    5.0000    3.0000
+                3.0000    3.0000    4.0000    1.0000
+      row 12:    4.0000    4.0000    5.0000    1.0000    4.0000    3.0000    3.0000    3.0000
+                1.0000    4.0000    3.0000    3.0000    2.0000    1.0000    2.0000    2.0000
+                5.0000    2.0000    3.0000    4.0000
+      row 13:    5.0000    3.0000    2.0000    5.0000    5.0000    5.0000    3.0000    1.0000
+                1.0000    2.0000    4.0000    5.0000    4.0000    4.0000    3.0000    4.0000
+                1.0000    5.0000    1.0000    2.0000
+      row 14:    3.0000    4.0000    2.0000    3.0000    5.0000    1.0000    1.0000    1.0000
+                3.0000    4.0000    1.0000    5.0000    1.0000    4.0000    2.0000    5.0000
+                5.0000    3.0000    5.0000    2.0000
+      row 15:    3.0000    5.0000    5.0000    3.0000    4.0000    5.0000    5.0000    3.0000
+                5.0000    3.0000    4.0000    1.0000    2.0000    5.0000    5.0000    4.0000
+                1.0000    1.0000    4.0000    2.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+      121.8000    163.8000    133.0000    140.0000    158.2000    134.4000    172.2000    159.6000
+      134.4000    128.8000    134.4000    131.6000    138.6000    140.0000    168.0000
+
+    A*x_hat  (resource usage at x_hat):
+       87.0000    117.0000     95.0000    100.0000    113.0000     96.0000    123.0000    114.0000
+       96.0000     92.0000     96.0000     94.0000     99.0000    100.0000    120.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+      104.5293    110.6557    116.7512     99.5278    110.9682     88.6512    104.7607     71.7163
+      122.4059     86.9120     96.4590    116.1715     98.5412     96.2396    110.3393    120.3792
+       99.7724     92.8129    102.5855    113.3765
+
+    b*  (recovered RHS / tightened constraints):
+       87.0005    117.0006     95.1622    100.0014    113.2396     96.0026    123.0004    114.0009
+       96.0002     92.0006     96.0004     94.0011     99.0004    100.0003    120.0003
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0005      0.0006      0.1622      0.0014      0.2396      0.0026      0.0004      0.0009
+        0.0002      0.0006      0.0004      0.0011      0.0004      0.0003      0.0003
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 3515.25976562
+      Obj(x*)      = c*^T x* (forward MIP) = 3488.84619141
+      x*           = [1.9147  1.0420  0.0000  0.0000  0.0000  1.1001  1.5572  4.2083  2.3185  0.0000  2.9092  1.7758  2.2657  2.7351  0.1606  4.3461  0.9949  0.0000  3.5062  3.3578]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 26.41357422
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.75139751%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 21 / 30   [MIP01]  MIP
+  Name      : Production-Setup (2D)
+  Reference : Nemhauser & Wolsey (1988)
+  Desc      : 2D production MIP: 1 continuous + 1 integer (2D viz)
+  Size      : 2 variables  x  2 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        4.0000      2.0000
+    var_types: [C, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (2 x 2):
+      row  1:    1.0000    4.0000
+      row  2:    2.0000    1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       16.8000     14.0000
+
+    A*x_hat  (resource usage at x_hat):
+       12.0000     10.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+        1.0006      1.0096
+
+    b*  (recovered RHS / tightened constraints):
+       12.0009     10.0012
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0009      0.0012
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 6.02152157
+      Obj(x*)      = c*^T x* (forward MIP) = 6.02206516
+      x*           = [4.0005  2.0001]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.00054359
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00902752%
+      Optimal flag = True  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 22 / 30   [MIP02]  MIP
+  Name      : Lot Sizing Wagner-Whitin
+  Reference : Wagner & Whitin (1958)
+  Desc      : 4-period lot sizing: continuous quantities + binary setups
+  Size      : 8 variables  x  5 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+       30.0000      1.0000     25.0000      1.0000     20.0000      1.0000     15.0000      0.0000
+    var_types: [C, I, C, I, C, I, C, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (5 x 8):
+      row  1:    1.0000   50.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+      row  2:    0.0000    0.0000    1.0000   50.0000    0.0000    0.0000    0.0000    0.0000
+      row  3:    0.0000    0.0000    0.0000    0.0000    1.0000   50.0000    0.0000    0.0000
+      row  4:    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000    1.0000   50.0000
+      row  5:    1.0000    0.0000    1.0000    0.0000    1.0000    0.0000    1.0000    0.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+      112.0000    105.0000     98.0000     21.0000    126.0000
+
+    A*x_hat  (resource usage at x_hat):
+       80.0000     75.0000     70.0000     15.0000     90.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       57.9143     82.8736     58.3892    104.1854     58.8635    120.7209     66.6786     67.5060
+
+    b*  (recovered RHS / tightened constraints):
+       80.0003     75.0003     70.0003     15.0003     90.0002
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0003      0.0003      0.0003      0.0003      0.0002
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 5682.38818359
+      Obj(x*)      = c*^T x* (forward MIP) = 5682.51855469
+      x*           = [0.0000  1.6000  4.9996  1.4000  70.0003  0.0000  15.0003  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.13037109
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00229430%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 23 / 30   [MIP03]  MIP
+  Name      : Fixed-Charge Transport
+  Reference : Balinski (1961)
+  Desc      : 2x2 fixed-charge transportation with binary route decisions
+  Size      : 8 variables  x  6 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+       10.0000      8.0000      5.0000     12.0000      1.0000      1.0000      0.0000      1.0000
+    var_types: [C, C, C, C, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (6 x 8):
+      row  1:    1.0000    0.0000    1.0000    0.0000   30.0000    0.0000   30.0000    0.0000
+      row  2:    0.0000    1.0000    0.0000    1.0000    0.0000   30.0000    0.0000   30.0000
+      row  3:    1.0000    1.0000    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+      row  4:    0.0000    0.0000    1.0000    1.0000    0.0000    0.0000    0.0000    0.0000
+      row  5:    1.0000    1.0000    1.0000    1.0000    0.0000    0.0000    0.0000    0.0000
+      row  6:    0.0000    0.0000    0.0000    0.0000    1.0000    1.0000    1.0000    1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       63.0000    112.0000     25.2000     23.8000     49.0000      4.2000
+
+    A*x_hat  (resource usage at x_hat):
+       45.0000     80.0000     18.0000     17.0000     35.0000      3.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       94.7486     94.9808     82.7889     83.1378     98.2183    106.9421     97.0518    106.9122
+
+    b*  (recovered RHS / tightened constraints):
+       45.0002     80.0003     18.0007     17.0050     35.0005      3.0003
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0002      0.0003      0.0007      0.0050      0.0005      0.0003
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 3431.00366211
+      Obj(x*)      = c*^T x* (forward MIP) = 3430.97412109
+      x*           = [18.0007  0.0000  0.0000  16.9999  0.9000  2.1000  0.0000  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.02954102
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00086100%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 24 / 30   [MIP04]  MIP
+  Name      : Capacitated Facility Location
+  Reference : Khumawala (1972)
+  Desc      : 4-facility 5-zone capacitated facility location MIP
+  Size      : 9 variables  x  7 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        6.0000      5.0000      4.0000      7.0000      1.0000      1.0000      0.0000      1.0000
+        0.0000
+    var_types: [C, C, C, C, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (7 x 9):
+      row  1:    1.0000    0.0000    0.0000    0.0000   10.0000    0.0000    0.0000    0.0000
+                0.0000
+      row  2:    0.0000    1.0000    0.0000    0.0000    0.0000   10.0000    0.0000    0.0000
+                0.0000
+      row  3:    0.0000    0.0000    1.0000    0.0000    0.0000    0.0000   10.0000    0.0000
+                0.0000
+      row  4:    0.0000    0.0000    0.0000    1.0000    0.0000    0.0000    0.0000   10.0000
+                0.0000
+      row  5:    1.0000    1.0000    1.0000    1.0000    0.0000    0.0000    0.0000    0.0000
+                0.0000
+      row  6:    0.0000    0.0000    0.0000    0.0000    1.0000    1.0000    1.0000    1.0000
+                1.0000
+      row  7:    1.0000    0.0000    1.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+                5.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       22.4000     21.0000      5.6000     23.8000     30.8000      4.2000     14.0000
+
+    A*x_hat  (resource usage at x_hat):
+       16.0000     15.0000      4.0000     17.0000     22.0000      3.0000     10.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       79.7123     60.9627     84.6419     62.0020    109.9468    121.7571    107.8155    132.1507
+       97.7151
+
+    b*  (recovered RHS / tightened constraints):
+       16.0001     15.0003      4.0001     17.0002     22.0001      3.0001     10.0003
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0001      0.0003      0.0001      0.0002      0.0001      0.0001      0.0003
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 1919.52368164
+      Obj(x*)      = c*^T x* (forward MIP) = 1922.65405273
+      x*           = [6.0002  11.9999  4.0001  0.0000  1.0000  0.3000  0.0000  1.7000  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 3.13037109
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.16308062%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 25 / 30   [MIP05]  MIP
+  Name      : Job-Shop Scheduling (2x3)
+  Reference : Manne (1960)
+  Desc      : 3-job 2-machine job-shop MIP
+  Size      : 10 variables  x  8 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        1.4000      1.0000      3.1000      2.0000      4.7000      2.0000      4.9000      1.0000
+        4.4000      1.0000
+    var_types: [C, I, C, I, C, I, C, I, C, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (8 x 10):
+      row  1:    1.3000    3.6000    2.0000    4.5000    1.2000    5.0000    3.8000    4.4000
+                3.8000    1.3000
+      row  2:    1.5000    1.7000    4.9000    4.6000    1.4000    1.1000    2.3000    2.6000
+                2.1000    1.5000
+      row  3:    1.4000    2.7000    4.1000    3.9000    2.6000    2.7000    3.9000    1.4000
+                1.9000    1.5000
+      row  4:    2.0000    3.3000    2.1000    4.9000    3.3000    4.7000    4.2000    3.8000
+                4.2000    3.4000
+      row  5:    2.4000    2.8000    4.1000    1.2000    4.1000    4.5000    4.8000    4.5000
+                2.4000    1.4000
+      row  6:    4.9000    4.2000    3.7000    3.6000    3.1000    3.0000    4.2000    4.9000
+                1.6000    2.7000
+      row  7:    1.8000    4.2000    2.1000    1.4000    3.0000    3.2000    4.4000    3.4000
+                4.4000    1.9000
+      row  8:    4.9000    2.7000    3.4000    1.6000    3.3000    1.7000    2.7000    2.4000
+                4.3000    4.7000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+      108.2200     86.2120    102.4240    131.0120    125.3280    119.7280    115.8500    114.0440
+
+    A*x_hat  (resource usage at x_hat):
+       77.3000     61.5800     73.1600     93.5800     89.5200     85.5200     82.7500     81.4600
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       95.1939     99.7262     97.3615     99.3253     82.8903     96.0274    108.1348    104.5060
+      127.2449     97.6374
+
+    b*  (recovered RHS / tightened constraints):
+       77.3001     61.5800     73.3971     93.5800     89.8785     85.7125     82.7501     81.4600
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0001      0.0000      0.2371      0.0000      0.3585      0.1925      0.0001      0.0000
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 2606.98999023
+      Obj(x*)      = c*^T x* (forward MIP) = 2607.52978516
+      x*           = [0.9566  3.9113  3.9595  2.1323  7.2377  3.4345  0.0000  0.5571  4.2507  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.53979492
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.02070568%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 26 / 30   [MIP06]  MIP
+  Name      : Unit Commitment (3-gen)
+  Reference : Garver (1963)
+  Desc      : 3-generator unit commitment: continuous dispatch + binary on/off
+  Size      : 6 variables  x  8 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+       30.0000     25.0000     20.0000      1.0000      1.0000      1.0000
+    var_types: [C, C, C, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (8 x 6):
+      row  1:    1.0000    0.0000    0.0000   50.0000    0.0000    0.0000
+      row  2:    0.0000    1.0000    0.0000    0.0000   50.0000    0.0000
+      row  3:    0.0000    0.0000    1.0000    0.0000    0.0000   50.0000
+      row  4:    1.0000    1.0000    1.0000    0.0000    0.0000    0.0000
+      row  5:    0.0000    0.0000    0.0000    1.0000    1.0000    1.0000
+      row  6:    1.0000    0.0000    1.0000    0.0000    0.0000    0.0000
+      row  7:    0.0000    1.0000    0.0000    0.0000    1.0000    0.0000
+      row  8:    0.0000    0.0000    0.0000    1.0000    0.0000    1.0000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+      112.0000    105.0000     98.0000    105.0000      4.2000     70.0000     36.4000      2.8000
+
+    A*x_hat  (resource usage at x_hat):
+       80.0000     75.0000     70.0000     75.0000      3.0000     50.0000     26.0000      2.0000
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       96.2246     96.3038     96.4655     94.8665     93.6727    110.2860
+
+    b*  (recovered RHS / tightened constraints):
+       80.0122     75.8869     70.0080     75.0060      3.1705     50.0051     26.0059      2.0011
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0122      0.8869      0.0080      0.0060      0.1705      0.0051      0.0059      0.0011
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 7522.46630859
+      Obj(x*)      = c*^T x* (forward MIP) = 7518.22460938
+      x*           = [50.0051  25.0009  0.0000  0.6001  1.0049  1.4002]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 4.24169922
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.05638708%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 27 / 30   [MIP07]  MIP
+  Name      : Vehicle Routing (CVRP)
+  Reference : Dantzig & Ramser (1959)
+  Desc      : 4-customer CVRP: continuous loads + binary routes
+  Size      : 12 variables  x  10 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        4.4000      3.6000      2.9000      3.6000      3.1000      3.6000      1.0000      1.0000
+        1.0000      0.0000      1.0000      0.0000
+    var_types: [C, C, C, C, C, C, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (10 x 12):
+      row  1:    1.3000    3.1000    2.5000    2.0000    1.1000    4.0000    3.0000    3.3000
+                3.2000    3.2000    1.8000    0.6000
+      row  2:    1.8000    3.3000    1.2000    2.2000    3.7000    3.6000    2.0000    1.2000
+                1.5000    2.4000    2.2000    3.1000
+      row  3:    2.9000    1.9000    1.9000    3.8000    3.9000    2.8000    2.8000    2.2000
+                2.3000    2.0000    1.1000    2.6000
+      row  4:    2.5000    1.4000    1.7000    3.7000    2.2000    1.8000    2.5000    0.9000
+                3.8000    2.0000    0.9000    2.4000
+      row  5:    2.6000    1.7000    3.5000    2.1000    1.2000    1.7000    1.1000    2.4000
+                1.1000    3.1000    3.1000    1.0000
+      row  6:    1.0000    1.8000    2.7000    2.3000    2.0000    2.8000    2.2000    3.7000
+                1.2000    2.0000    2.0000    3.7000
+      row  7:    1.5000    1.9000    1.4000    2.6000    0.9000    1.5000    3.6000    2.7000
+                3.3000    2.3000    3.9000    2.5000
+      row  8:    2.8000    3.8000    1.5000    1.6000    3.1000    2.6000    3.9000    0.6000
+                0.6000    2.5000    2.7000    1.0000
+      row  9:    2.3000    3.3000    1.6000    3.9000    2.1000    2.2000    1.5000    2.5000
+                2.3000    3.7000    2.9000    2.6000
+      row 10:    2.0000    1.5000    2.1000    3.6000    3.9000    3.5000    2.7000    2.9000
+                3.1000    0.7000    0.6000    1.8000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+       84.6160     87.5420     97.1040     77.9660     73.9340     73.3180     67.9700     88.0320
+       90.0340     94.1360
+
+    A*x_hat  (resource usage at x_hat):
+       60.4400     62.5300     69.3600     55.6900     52.8100     52.3700     48.5500     62.8800
+       64.3100     67.2400
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       78.8167     84.0266     77.0052    113.6434     82.7860     96.8429    104.1832     81.8815
+      110.7988     89.5682     86.5004     82.6337
+
+    b*  (recovered RHS / tightened constraints):
+       60.4422     62.5311     69.3616     55.6908     52.8123     52.3707     48.5505     63.5758
+       64.4162     67.2423
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0022      0.0011      0.0016      0.0008      0.0023      0.0007      0.0005      0.6958
+        0.1062      0.0023
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 2270.35595703
+      Obj(x*)      = c*^T x* (forward MIP) = 2270.26025391
+      x*           = [4.7867  1.8104  1.9436  5.1395  1.6126  6.1589  0.9425  0.3159  0.0000  0.0000  1.7721  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.09570312
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00421534%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 28 / 30   [MIP08]  MIP
+  Name      : Supply Chain Design (14)
+  Reference : Geoffrion & Graves (1974)
+  Desc      : 14-var supply chain: continuous flows + binary facility decisions
+  Size      : 14 variables  x  10 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        3.7000      6.5000      3.5000      3.8000      7.1000      3.5000      5.6000      4.2000
+        1.0000      0.0000      1.0000      0.0000      0.0000      0.0000
+    var_types: [C, C, C, C, C, C, C, C, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (10 x 14):
+      row  1:    3.8000    4.7000    3.9000    1.2000    2.7000    4.5000    2.4000    4.4000
+                3.0000    4.0000    2.7000    2.6000    3.1000    2.7000
+      row  2:    1.5000    3.1000    3.7000    4.0000    2.9000    2.8000    1.7000    2.7000
+                1.9000    3.6000    2.9000    4.0000    4.8000    3.0000
+      row  3:    3.6000    1.5000    2.9000    3.5000    4.6000    3.8000    2.2000    3.2000
+                3.2000    1.2000    4.7000    4.6000    1.6000    3.7000
+      row  4:    2.1000    1.4000    3.0000    2.5000    3.1000    4.2000    3.7000    2.5000
+                1.9000    1.5000    4.7000    2.6000    3.5000    1.1000
+      row  5:    2.5000    3.8000    4.5000    2.9000    1.7000    4.4000    2.8000    2.8000
+                3.9000    1.7000    4.9000    2.7000    1.6000    2.8000
+      row  6:    1.4000    1.3000    2.7000    3.7000    1.7000    3.1000    3.8000    3.2000
+                4.4000    4.9000    4.5000    1.8000    3.5000    2.2000
+      row  7:    3.2000    4.4000    2.1000    3.2000    3.3000    1.4000    1.4000    3.0000
+                3.1000    2.2000    3.7000    3.0000    3.5000    1.3000
+      row  8:    4.4000    1.3000    4.4000    1.9000    4.9000    2.8000    2.0000    1.6000
+                2.2000    4.9000    5.0000    3.8000    1.4000    2.5000
+      row  9:    2.7000    4.2000    1.6000    3.1000    3.2000    2.3000    3.2000    3.5000
+                1.7000    2.1000    1.6000    3.8000    2.7000    2.5000
+      row 10:    3.1000    4.0000    3.1000    3.5000    3.9000    4.0000    3.9000    2.1000
+                2.2000    1.7000    3.0000    3.6000    1.2000    4.2000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+      189.5040    153.8600    176.5960    155.9600    174.2020    145.1520    161.7280    163.8840
+      169.9040    194.8380
+
+    A*x_hat  (resource usage at x_hat):
+      135.3600    109.9000    126.1400    111.4000    124.4300    103.6800    115.5200    117.0600
+      121.3600    139.1700
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       80.8148    109.3888     97.1569    117.2902    100.7488    111.2410    112.7183    108.5109
+       92.8411     92.7860    115.7718    109.1955     89.2016     50.4013
+
+    b*  (recovered RHS / tightened constraints):
+      135.3602    109.9004    126.1694    111.4001    124.4300    103.6802    115.5201    117.1064
+      121.3602    139.1703
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0002      0.0004      0.0294      0.0001      0.0000      0.0002      0.0002      0.0464
+        0.0002      0.0003
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 4196.03515625
+      Obj(x*)      = c*^T x* (forward MIP) = 4197.46777344
+      x*           = [3.7362  6.4849  3.5053  3.8175  7.0796  3.4973  5.5981  4.2015  0.9886  0.0000  0.9968  0.0000  0.0000  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 1.43261719
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.03414216%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 29 / 30   [MIP09]  MIP
+  Name      : Project Selection (15)
+  Reference : Lorie & Savage (1955)
+  Desc      : 15-var project selection: continuous effort + binary project decisions
+  Size      : 15 variables  x  12 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        2.3000      1.0000      3.1000      4.2000      3.7000      3.7000      2.3000      1.0000
+        0.0000      0.0000      0.0000      1.0000      1.0000      0.0000      0.0000
+    var_types: [C, C, C, C, C, C, C, I, I, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (12 x 15):
+      row  1:    1.5000    4.1000    4.9000    1.4000    4.8000    2.4000    4.8000    3.3000
+                5.0000    5.3000    3.3000    5.2000    4.6000    1.6000    4.1000
+      row  2:    4.6000    3.7000    1.7000    4.2000    5.5000    3.1000    2.7000    2.0000
+                5.4000    2.1000    3.2000    5.5000    2.6000    3.4000    3.3000
+      row  3:    2.7000    1.2000    2.7000    5.8000    3.3000    2.7000    5.8000    4.5000
+                4.9000    2.3000    4.5000    5.9000    4.4000    2.4000    5.5000
+      row  4:    1.3000    4.4000    3.8000    3.5000    1.1000    5.4000    1.8000    5.4000
+                3.2000    3.4000    3.4000    3.0000    3.9000    2.8000    1.6000
+      row  5:    1.1000    3.5000    3.7000    4.7000    2.5000    1.3000    5.9000    5.7000
+                1.8000    5.7000    4.1000    1.8000    4.6000    2.7000    3.2000
+      row  6:    1.5000    4.0000    4.9000    4.3000    4.2000    5.3000    1.3000    3.8000
+                5.4000    5.8000    3.9000    4.8000    5.4000    1.0000    2.2000
+      row  7:    4.1000    3.9000    2.2000    5.2000    2.8000    1.4000    3.4000    4.3000
+                4.1000    2.5000    2.6000    3.2000    4.8000    4.8000    1.7000
+      row  8:    5.7000    5.3000    1.9000    4.7000    1.3000    2.3000    4.3000    1.1000
+                1.1000    5.8000    5.6000    4.9000    2.8000    2.7000    4.5000
+      row  9:    3.6000    2.1000    2.4000    6.0000    2.8000    4.6000    4.7000    5.6000
+                4.8000    5.2000    1.0000    1.9000    2.1000    2.9000    3.4000
+      row 10:    1.1000    2.6000    3.8000    4.1000    3.5000    3.5000    1.1000    5.9000
+                1.6000    2.7000    3.3000    1.4000    5.5000    2.1000    4.0000
+      row 11:    3.8000    1.2000    3.4000    4.9000    4.9000    4.9000    1.5000    5.5000
+                2.9000    1.5000    1.7000    5.3000    5.3000    4.0000    5.5000
+      row 12:    2.4000    5.2000    4.7000    4.9000    4.4000    4.6000    2.8000    3.9000
+                3.6000    5.8000    3.0000    1.7000    2.0000    1.2000    1.9000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+      111.1600    119.4480    126.6720    104.1040    107.7580    129.9760    108.7100    106.4700
+      127.1340    105.5040    135.6180    130.4940
+
+    A*x_hat  (resource usage at x_hat):
+       79.4000     85.3200     90.4800     74.3600     76.9700     92.8400     77.6500     76.0500
+       90.8100     75.3600     96.8700     93.2100
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       93.5948     95.3425     81.4647    138.0533     95.9893     79.7467    112.2364    111.6083
+      113.9280     82.2090     94.6880    127.8411    117.3447     44.7341     77.1325
+
+    b*  (recovered RHS / tightened constraints):
+       79.4003     85.3202     90.4801     74.3601     77.0049     92.8402     77.6502     76.0502
+       90.8161     75.3816     96.8797     93.2103
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0003      0.0002      0.0001      0.0001      0.0349      0.0002      0.0002      0.0002
+        0.0061      0.0216      0.0097      0.0003
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 2408.13549805
+      Obj(x*)      = c*^T x* (forward MIP) = 2408.22949219
+      x*           = [2.3033  0.9976  3.1019  4.1984  3.6998  3.7011  2.3001  1.0001  0.0000  0.0000  0.0000  0.9987  1.0005  0.0000  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 0.09399414
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.00390319%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================
+
+========================================================================
+  PROBLEM 30 / 30   [MIP10]  MIP
+  Name      : Large-Scale MIP (20)
+  Reference : Nemhauser & Wolsey (1988)
+  Desc      : 20-var large MIP: 10 continuous + 10 integer, 15 constraints
+  Size      : 20 variables  x  15 constraints
+------------------------------------------------------------------------
+  TARGET SOLUTION  x_hat  (given, to be certified as optimal):
+    x_hat:
+        6.6000      2.5000      6.6000      7.7000      5.8000      1.9000      7.8000      1.9000
+        2.8000      6.1000      0.0000      2.0000      1.0000      1.0000      0.0000      2.0000
+        2.0000      1.0000      1.0000      1.0000
+    var_types: [C, C, C, C, C, C, C, C, C, C, I, I, I, I, I, I, I, I, I, I]  (C=continuous, I=integer)
+
+  CONSTRAINT MATRIX  A  (fully KNOWN, fixed):
+    A  (15 x 20):
+      row  1:    3.5000    1.2000    2.1000    3.1000    2.1000    2.1000    2.1000    2.0000
+                1.0000    2.6000    4.3000    2.4000    1.6000    2.9000    4.3000    1.3000
+                1.9000    2.4000    1.7000    3.2000
+      row  2:    1.9000    3.1000    4.3000    1.3000    1.5000    1.1000    3.8000    2.2000
+                3.8000    3.8000    2.9000    2.5000    2.7000    1.1000    3.2000    3.3000
+                3.7000    4.4000    4.9000    4.5000
+      row  3:    1.1000    2.4000    1.2000    1.2000    1.1000    2.6000    4.2000    3.8000
+                3.7000    3.1000    2.7000    2.1000    1.3000    1.2000    4.8000    2.0000
+                3.3000    4.3000    4.3000    4.0000
+      row  4:    4.3000    1.2000    2.9000    3.4000    2.6000    4.5000    2.0000    2.7000
+                3.7000    1.3000    3.1000    4.5000    2.1000    4.1000    1.9000    4.1000
+                2.6000    1.7000    1.3000    2.2000
+      row  5:    4.9000    3.1000    3.8000    3.0000    3.3000    5.0000    1.7000    2.2000
+                3.4000    4.1000    4.5000    2.2000    1.4000    3.6000    3.1000    2.5000
+                2.1000    2.1000    2.0000    4.9000
+      row  6:    1.3000    3.1000    1.8000    2.5000    4.0000    4.6000    1.0000    4.3000
+                3.0000    1.5000    2.1000    3.3000    2.0000    1.4000    3.0000    1.9000
+                2.5000    3.1000    4.0000    2.3000
+      row  7:    2.6000    4.4000    2.5000    3.2000    4.0000    3.9000    3.7000    2.8000
+                4.2000    3.1000    4.3000    1.7000    4.6000    1.9000    1.4000    4.2000
+                1.5000    2.8000    1.1000    4.0000
+      row  8:    2.5000    2.0000    4.0000    1.4000    2.2000    4.9000    3.8000    1.0000
+                4.1000    4.3000    2.9000    3.0000    1.8000    2.9000    3.7000    3.7000
+                3.3000    3.1000    2.5000    4.6000
+      row  9:    1.3000    2.5000    3.0000    3.2000    1.8000    2.7000    2.6000    4.2000
+                3.9000    1.4000    1.6000    2.1000    2.8000    4.2000    3.1000    2.1000
+                4.9000    2.4000    4.4000    1.4000
+      row 10:    3.2000    2.4000    2.7000    1.7000    4.4000    2.7000    4.7000    2.9000
+                2.6000    2.1000    3.4000    3.4000    3.2000    4.1000    1.3000    3.1000
+                3.6000    4.6000    4.5000    3.7000
+      row 11:    2.0000    2.7000    4.2000    1.7000    2.5000    4.9000    2.5000    4.8000
+                4.5000    4.2000    4.0000    4.1000    2.8000    4.1000    1.8000    2.7000
+                2.8000    2.6000    2.6000    2.3000
+      row 12:    1.2000    3.2000    2.7000    2.3000    4.0000    4.2000    1.0000    4.4000
+                3.0000    1.7000    2.5000    2.2000    3.0000    1.3000    3.1000    4.4000
+                2.1000    4.5000    1.4000    3.6000
+      row 13:    2.6000    1.5000    4.1000    1.4000    4.0000    2.2000    2.6000    2.4000
+                1.8000    4.5000    2.5000    3.8000    4.8000    1.9000    2.2000    3.1000
+                2.1000    2.1000    2.5000    4.6000
+      row 14:    1.2000    4.4000    4.1000    1.4000    4.7000    4.5000    3.9000    1.7000
+                1.4000    3.9000    2.4000    4.8000    1.3000    4.6000    3.9000    4.0000
+                1.4000    1.5000    1.1000    3.7000
+      row 15:    2.5000    3.4000    2.5000    3.8000    4.5000    2.0000    3.1000    2.5000
+                3.4000    3.2000    4.8000    2.7000    4.8000    3.3000    3.3000    3.8000
+                3.8000    1.6000    3.6000    1.7000
+
+------------------------------------------------------------------------
+  [INITIAL FORMULATION]
+  Objective : c_init ~ Uniform[1, 200]  (unknown; any valid c)
+  Constraints: b0 = 1.4 * A * x_hat  (40% slack, non-informative)
+
+  Problem (initial):
+      max   c_init^T x
+      s.t.  A x <= b0
+            x >= 0,  integer constraints per var_types
+
+    b0 = 1.4*A*x_hat:
+      198.5760    243.1940    197.2460    242.4100    275.0720    197.5680    271.5440    258.8600
+      218.3440    267.7360    259.0140    208.2640    248.3040    261.1420    271.9220
+
+    A*x_hat  (resource usage at x_hat):
+      141.8400    173.7100    140.8900    173.1500    196.4800    141.1200    193.9600    184.9000
+      155.9600    191.2400    185.0100    148.7600    177.3600    186.5300    194.2300
+
+------------------------------------------------------------------------
+  [LEARNED FORMULATION]   (LP-ANN — our method)
+  Objective : c* recovered by ObjectiveNet f_theta
+  Constraints: b* recovered by ConstraintNet g_phi
+
+  Problem (learned):
+      max   c*^T x
+      s.t.  A x <= b*
+            x >= 0,  integer constraints per var_types
+
+    c*  (recovered objective coefficients):
+       87.4780     86.6042     98.6581     92.7133    103.4969    104.5435     99.7546    108.9759
+      108.0917    101.7551    107.6900     99.5012    104.3577     94.2936    106.6037    103.4340
+      105.9801     96.7731    105.7076    113.3299
+
+    b*  (recovered RHS / tightened constraints):
+      141.8452    173.7282    140.8958    173.1537    196.4917    141.1273    193.9772    184.9033
+      155.9621    191.2432    185.0388    148.7713    177.3720    186.5443    194.2327
+
+    slack = b* - A*_used*x_hat  (residual slack at x_hat):
+        0.0052      0.0182      0.0058      0.0038      0.0117      0.0073      0.0172      0.0033
+        0.0021      0.0032      0.0288      0.0113      0.0120      0.0143      0.0027
+
+  OPTIMALITY VERIFICATION:
+      Obj(x_hat)   = c*^T x_hat           = 5998.61181641
+      Obj(x*)      = c*^T x* (forward MIP) = 5996.41503906
+      x*           = [6.8148  0.9217  8.1427  8.7036  5.9730  2.9383  9.5348  3.0932  1.2891  6.1558  0.0000  0.0000  0.0630  0.0000  0.0000  3.8825  0.3324  0.0000  2.8292  0.0000]
+      Gap  (abs)   = |Obj(x_hat) - Obj(x*)| = 2.19677734
+      Gap% (pct)   = 100 x gap / max(|Obj(x_hat)|, 1) = 0.03662143%
+      Optimal flag = False  (gap < eps=0.001 and feasibility violation < 0.01)
+========================================================================

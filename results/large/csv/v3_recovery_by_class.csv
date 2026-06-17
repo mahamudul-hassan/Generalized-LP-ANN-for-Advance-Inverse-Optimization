@@ -1,0 +1,4 @@
+problem_type,n_problems,mean_missing_frac,mean_n_missing,mean_A_recovery_mae,max_A_recovery_mae
+LP,3,0.144124,3368.00,0.844951,0.851569
+IP,3,0.135247,1973.67,0.477084,0.606481
+MIP,3,0.180116,2257.00,0.780455,0.845194

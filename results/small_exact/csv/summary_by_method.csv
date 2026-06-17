@@ -1,0 +1,4 @@
+method,n_problems,n_optimal,optimality_pct,gap_pct_mean,gap_pct_median,gap_pct_min,gap_pct_max,time_mean_s,recovers_b,gap%_note
+"LP-ANN (no bound, known A)",30,15,50.0,0.00203933,0.00037232,0.00000000,0.01736946,103.303,True,"100x|c^Tx^-c^Tx*|/max(|c^Tx^|,1)  [0%=optimal]"
+"LP-ANN (bound b, known A)",30,13,43.3333,0.00065394,0.00018992,0.00000000,0.00473894,115.2808,True,"100x|c^Tx^-c^Tx*|/max(|c^Tx^|,1)  [0%=optimal]"
+"LP-ANN+CMNet (bound b, missing A)",30,19,63.3333,1.11995882,0.00102169,0.00000000,29.10476817,262.1494,True,"100x|c^Tx^-c^Tx*|/max(|c^Tx^|,1)  [0%=optimal]"

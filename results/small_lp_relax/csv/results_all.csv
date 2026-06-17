@@ -1,0 +1,91 @@
+problem_id,problem_name,problem_type,n_vars,n_cons,method,recovers_c,recovers_b,obj_xhat,obj_xopt,gap,gap_pct,optimal,feas_violation,solve_time_s,n_missing,missing_frac,A_recovery_mae,reference,note,failure_reason,status
+LP01,Wyndor Glass Co.,LP,2,3,"LP-ANN (no bound, known A)",True,True,8.00537682,8.00636482,0.00098801,0.01234179,True,0.00000000,3.91362190,,,,Hillier & Lieberman (2014),,,success
+LP01,Wyndor Glass Co.,LP,2,3,"LP-ANN (bound b, known A)",True,True,215.24842834,215.24957275,0.00114441,0.00053167,False,0.00000000,41.79674172,,,,Hillier & Lieberman (2014),,,success
+LP01,Wyndor Glass Co.,LP,2,3,"LP-ANN+CMNet (bound b, missing A)",True,True,9.53210068,9.53306484,0.00096416,0.01011492,True,0.00000000,74.09195828,1,0.16666666666666666,0.4323720932006836,Hillier & Lieberman (2014),,,success
+LP02,Stigler Diet (5-food),LP,5,4,"LP-ANN (no bound, known A)",True,True,710.95800781,711.05834961,0.10034180,0.01411360,False,0.00000000,41.94914150,,,,Stigler (1945),,,success
+LP02,Stigler Diet (5-food),LP,5,4,"LP-ANN (bound b, known A)",True,True,825.02349854,825.04162598,0.01812744,0.00219720,False,0.00000000,40.79770732,,,,Stigler (1945),,,success
+LP02,Stigler Diet (5-food),LP,5,4,"LP-ANN+CMNet (bound b, missing A)",True,True,23.49721146,23.49804497,0.00083351,0.00354728,True,0.00000000,33.53603721,3,0.15,0.5925413966178894,Stigler (1945),,,success
+LP03,Hitchcock Transport 2x3,LP,6,5,"LP-ANN (no bound, known A)",True,True,964.22357178,964.39105225,0.16748047,0.01736946,False,0.00000000,41.22997713,,,,Hitchcock (1941),,,success
+LP03,Hitchcock Transport 2x3,LP,6,5,"LP-ANN (bound b, known A)",True,True,1003.31317139,1003.36071777,0.04754639,0.00473894,False,0.00000000,41.54771972,,,,Hitchcock (1941),,,success
+LP03,Hitchcock Transport 2x3,LP,6,5,"LP-ANN+CMNet (bound b, missing A)",True,True,13.00014114,13.56737995,0.56723881,4.36332807,False,0.00000000,107.73152089,4,0.13333333333333333,0.10812470316886902,Hitchcock (1941),,,success
+LP04,Multi-Resource Production,LP,3,6,"LP-ANN (no bound, known A)",True,True,9.00382042,9.00425529,0.00043488,0.00482990,True,0.00000000,3.04409099,,,,Hillier & Lieberman (2014),,,success
+LP04,Multi-Resource Production,LP,3,6,"LP-ANN (bound b, known A)",True,True,587.06835938,587.06927490,0.00091553,0.00015595,True,0.00000000,28.19840479,,,,Hillier & Lieberman (2014),,,success
+LP04,Multi-Resource Production,LP,3,6,"LP-ANN+CMNet (bound b, missing A)",True,True,9.00022888,9.00074959,0.00052071,0.00578548,True,0.00000000,15.52519321,2,0.1111111111111111,0.11307781934738159,Hillier & Lieberman (2014),,,success
+LP05,Alloy Blending,LP,6,6,"LP-ANN (no bound, known A)",True,True,1058.55371094,1058.56066895,0.00695801,0.00065731,False,0.00000000,41.63296533,,,,Williams (2013),,,success
+LP05,Alloy Blending,LP,6,6,"LP-ANN (bound b, known A)",True,True,1074.41442871,1074.41870117,0.00427246,0.00039765,False,0.00000000,41.39432836,,,,Williams (2013),,,success
+LP05,Alloy Blending,LP,6,6,"LP-ANN+CMNet (bound b, missing A)",True,True,12.97264767,12.97307301,0.00042534,0.00327874,True,0.00000000,39.80821514,4,0.1111111111111111,0.16572627425193787,Williams (2013),,,success
+LP06,Network Flow (8 arcs),LP,8,7,"LP-ANN (no bound, known A)",True,True,994.90661621,994.92840576,0.02178955,0.00219011,False,0.00000000,43.39140272,,,,Ford & Fulkerson (1962),,,success
+LP06,Network Flow (8 arcs),LP,8,7,"LP-ANN (bound b, known A)",True,True,1176.89868164,1176.91162109,0.01293945,0.00109945,False,0.00000000,42.90008712,,,,Ford & Fulkerson (1962),,,success
+LP06,Network Flow (8 arcs),LP,8,7,"LP-ANN+CMNet (bound b, missing A)",True,True,14.61682701,14.61762810,0.00080109,0.00548058,True,0.00000000,24.01868916,10,0.17857142857142858,0.5261731147766113,Ford & Fulkerson (1962),,,success
+LP07,Multi-Period Inventory,LP,10,8,"LP-ANN (no bound, known A)",True,True,2962.15844727,2962.17724609,0.01879883,0.00063463,False,0.00000000,42.62220907,,,,Wagner & Whitin (1958),,,success
+LP07,Multi-Period Inventory,LP,10,8,"LP-ANN (bound b, known A)",True,True,3204.37695312,3204.39233398,0.01538086,0.00048000,False,0.00000000,41.46406841,,,,Wagner & Whitin (1958),,,success
+LP07,Multi-Period Inventory,LP,10,8,"LP-ANN+CMNet (bound b, missing A)",True,True,2562.67529297,2562.69189453,0.01660156,0.00064782,False,0.00000000,105.98541069,15,0.1875,0.788114607334137,Wagner & Whitin (1958),,,success
+LP08,Markowitz Portfolio LP,LP,12,10,"LP-ANN (no bound, known A)",True,True,2468.61328125,2468.62963867,0.01635742,0.00066262,False,0.00000000,44.07337952,,,,Markowitz (1952),,,success
+LP08,Markowitz Portfolio LP,LP,12,10,"LP-ANN (bound b, known A)",True,True,2433.48022461,2433.50048828,0.02026367,0.00083270,False,0.00000000,43.01962638,,,,Markowitz (1952),,,success
+LP08,Markowitz Portfolio LP,LP,12,10,"LP-ANN+CMNet (bound b, missing A)",True,True,1503.95349121,1503.96191406,0.00842285,0.00056005,False,0.00000000,107.13117194,19,0.15833333333333333,0.6966917514801025,Markowitz (1952),,,success
+LP09,Resource Allocation (15),LP,15,12,"LP-ANN (no bound, known A)",True,True,3627.37866211,3627.39965820,0.02099609,0.00057882,False,0.00000000,43.68801904,,,,Dantzig (1963),,,success
+LP09,Resource Allocation (15),LP,15,12,"LP-ANN (bound b, known A)",True,True,3544.87182617,3544.93164062,0.05981445,0.00168735,False,0.00000000,42.66853189,,,,Dantzig (1963),,,success
+LP09,Resource Allocation (15),LP,15,12,"LP-ANN+CMNet (bound b, missing A)",True,True,3192.98486328,3193.02197266,0.03710938,0.00116222,False,0.00000000,109.30539942,22,0.12222222222222222,1.1585227251052856,Dantzig (1963),,,success
+LP10,Large Production LP (20),LP,20,15,"LP-ANN (no bound, known A)",True,True,7855.73388672,7855.81445312,0.08056641,0.00102557,False,0.00000000,44.57915521,,,,Dantzig (1963),,,success
+LP10,Large Production LP (20),LP,20,15,"LP-ANN (bound b, known A)",True,True,7886.48144531,7886.63183594,0.15039062,0.00190694,False,0.00000000,43.45449853,,,,Dantzig (1963),,,success
+LP10,Large Production LP (20),LP,20,15,"LP-ANN+CMNet (bound b, missing A)",True,True,7518.83740234,7518.84863281,0.01123047,0.00014936,False,0.00000000,109.79538274,42,0.14,0.9606024622917175,Dantzig (1963),,,success
+IP01,2D Integer Knapsack,IP,2,2,"LP-ANN (no bound, known A)",True,True,3.00090647,3.00090647,0.00000000,0.00000000,True,0.00000000,1.35492229,,,,Pisinger (1995),,,success
+IP01,2D Integer Knapsack,IP,2,2,"LP-ANN (bound b, known A)",True,True,3.00028729,3.00028729,0.00000000,0.00000000,True,0.00000000,1.30089474,,,,Pisinger (1995),,,success
+IP01,2D Integer Knapsack,IP,2,2,"LP-ANN+CMNet (bound b, missing A)",True,True,3.00068116,3.00068116,0.00000000,0.00000000,True,0.00000000,11.42721629,1,0.25,0.32711219787597656,Pisinger (1995),,,success
+IP02,0-1 Knapsack (5 items),IP,5,3,"LP-ANN (no bound, known A)",True,True,280.79864502,280.79864502,0.00000000,0.00000000,True,0.00000000,2.99694943,,,,Pisinger (1995),,,success
+IP02,0-1 Knapsack (5 items),IP,5,3,"LP-ANN (bound b, known A)",True,True,233.73573303,233.73573303,0.00000000,0.00000000,True,0.00000000,2.94353223,,,,Pisinger (1995),,,success
+IP02,0-1 Knapsack (5 items),IP,5,3,"LP-ANN+CMNet (bound b, missing A)",True,True,3.00175524,3.00265980,0.00090456,0.03013437,True,0.00000000,11.59127021,3,0.2,0.6054248809814453,Pisinger (1995),,,success
+IP03,Weingartner Cap. Budgeting,IP,7,5,"LP-ANN (no bound, known A)",True,True,472.83444214,472.83444214,0.00000000,0.00000000,True,0.00000000,3.06087422,,,,Weingartner (1963),,,success
+IP03,Weingartner Cap. Budgeting,IP,7,5,"LP-ANN (bound b, known A)",True,True,424.66128540,424.66128540,0.00000000,0.00000000,True,0.00000000,3.02833748,,,,Weingartner (1963),,,success
+IP03,Weingartner Cap. Budgeting,IP,7,5,"LP-ANN+CMNet (bound b, missing A)",True,True,5.40339613,5.40339613,0.00000000,0.00000000,True,0.00000000,27.34452462,6,0.17142857142857143,3.229917287826538,Weingartner (1963),,,success
+IP04,Set Covering (8x6),IP,8,6,"LP-ANN (no bound, known A)",True,True,565.40002441,565.58319092,0.18316650,0.03239591,False,0.00000000,42.30050206,,,,Balas & Ho (1980),,,success
+IP04,Set Covering (8x6),IP,8,6,"LP-ANN (bound b, known A)",True,True,551.45111084,551.46002197,0.00891113,0.00161594,False,0.00000000,42.87105179,,,,Balas & Ho (1980),,,success
+IP04,Set Covering (8x6),IP,8,6,"LP-ANN+CMNet (bound b, missing A)",True,True,5.41409111,5.41345501,0.00063610,0.01174899,True,0.00000000,63.00585222,8,0.16666666666666666,0.22142307460308075,Balas & Ho (1980),,,success
+IP05,p-Median Location (9),IP,9,6,"LP-ANN (no bound, known A)",True,True,517.66040039,517.66040039,0.00000000,0.00000000,True,0.00000000,3.47888637,,,,ReVelle & Swain (1970),,,success
+IP05,p-Median Location (9),IP,9,6,"LP-ANN (bound b, known A)",True,True,506.28466797,506.28466797,0.00000000,0.00000000,True,0.00000000,3.17749882,,,,ReVelle & Swain (1970),,,success
+IP05,p-Median Location (9),IP,9,6,"LP-ANN+CMNet (bound b, missing A)",True,True,5.25440836,5.25440836,0.00000000,0.00000000,True,0.00000000,15.17614174,7,0.12962962962962962,0.3049347698688507,ReVelle & Swain (1970),,,success
+IP06,Multi-Dim Knapsack (10),IP,10,8,"LP-ANN (no bound, known A)",True,True,702.67834473,702.67834473,0.00000000,0.00000000,True,0.00000000,4.09960938,,,,Shih (1979),,,success
+IP06,Multi-Dim Knapsack (10),IP,10,8,"LP-ANN (bound b, known A)",True,True,681.03686523,681.03686523,0.00000000,0.00000000,True,0.00000000,3.15266180,,,,Shih (1979),,,success
+IP06,Multi-Dim Knapsack (10),IP,10,8,"LP-ANN+CMNet (bound b, missing A)",True,True,586.84765625,586.84765625,0.00000000,0.00000000,True,0.00000000,32.02839518,14,0.175,1.3780269622802734,Shih (1979),,,success
+IP07,Generalized Assignment (12),IP,12,8,"LP-ANN (no bound, known A)",True,True,646.27111816,646.27111816,0.00000000,0.00000000,True,0.00000000,3.13996482,,,,Ross & Soland (1975),,,success
+IP07,Generalized Assignment (12),IP,12,8,"LP-ANN (bound b, known A)",True,True,644.88140869,644.88140869,0.00000000,0.00000000,True,0.00000000,3.16122603,,,,Ross & Soland (1975),,,success
+IP07,Generalized Assignment (12),IP,12,8,"LP-ANN+CMNet (bound b, missing A)",True,True,327.81124878,309.23507690,18.57617188,5.66672802,False,0.00000000,108.24838114,10,0.10416666666666667,0.46388283371925354,Ross & Soland (1975),,,success
+IP08,Bin Packing IP (15),IP,15,10,"LP-ANN (no bound, known A)",True,True,799.13641357,799.13641357,0.00000000,0.00000000,True,0.00000000,3.36179757,,,,Martello & Toth (1990),,,success
+IP08,Bin Packing IP (15),IP,15,10,"LP-ANN (bound b, known A)",True,True,790.32775879,790.32775879,0.00000000,0.00000000,True,0.00000000,3.27526188,,,,Martello & Toth (1990),,,success
+IP08,Bin Packing IP (15),IP,15,10,"LP-ANN+CMNet (bound b, missing A)",True,True,542.15014648,542.15014648,0.00000000,0.00000000,True,0.00000000,26.24721837,21,0.14,0.6487617492675781,Martello & Toth (1990),,,success
+IP09,Max-Weight Clique (18),IP,18,12,"LP-ANN (no bound, known A)",True,True,615.67419434,615.67419434,0.00000000,0.00000000,True,0.00000000,3.57976151,,,,Balas & Yu (1986),,,success
+IP09,Max-Weight Clique (18),IP,18,12,"LP-ANN (bound b, known A)",True,True,652.38354492,652.38354492,0.00000000,0.00000000,True,0.00000000,3.44557548,,,,Balas & Yu (1986),,,success
+IP09,Max-Weight Clique (18),IP,18,12,"LP-ANN+CMNet (bound b, missing A)",True,True,326.57485962,326.57485962,0.00000000,0.00000000,True,0.00000000,18.24819827,40,0.18518518518518517,0.5247104167938232,Balas & Yu (1986),,,success
+IP10,Large Integer Program (20),IP,20,15,"LP-ANN (no bound, known A)",True,True,3457.47119141,3443.72973633,13.74145508,0.39744236,False,0.00000000,43.27059269,,,,Wolsey (1998),,,success
+IP10,Large Integer Program (20),IP,20,15,"LP-ANN (bound b, known A)",True,True,3515.25976562,3488.84619141,26.41357422,0.75139751,False,0.00000000,44.10684443,,,,Wolsey (1998),,,success
+IP10,Large Integer Program (20),IP,20,15,"LP-ANN+CMNet (bound b, missing A)",True,True,3167.12866211,3162.40136719,4.72729492,0.14926122,False,0.00000000,111.88090086,46,0.15333333333333332,1.3035129308700562,Wolsey (1998),,,success
+MIP01,Production-Setup (2D),MIP,2,2,"LP-ANN (no bound, known A)",True,True,6.00325823,6.00403309,0.00077486,0.01290733,True,0.00000000,2.85675979,,,,Nemhauser & Wolsey (1988),,,success
+MIP01,Production-Setup (2D),MIP,2,2,"LP-ANN (bound b, known A)",True,True,6.02152157,6.02206516,0.00054359,0.00902752,True,0.00000000,2.96314478,,,,Nemhauser & Wolsey (1988),,,success
+MIP01,Production-Setup (2D),MIP,2,2,"LP-ANN+CMNet (bound b, missing A)",True,True,10.05184174,10.05101585,0.00082588,0.00821623,True,0.00000000,26.91238976,1,0.25,0.3472871780395508,Nemhauser & Wolsey (1988),,,success
+MIP02,Lot Sizing Wagner-Whitin,MIP,8,5,"LP-ANN (no bound, known A)",True,True,7658.34521484,7657.44384766,0.90136719,0.01176974,False,0.00000000,41.99947929,,,,Wagner & Whitin (1958),,,success
+MIP02,Lot Sizing Wagner-Whitin,MIP,8,5,"LP-ANN (bound b, known A)",True,True,5682.38818359,5682.51855469,0.13037109,0.00229430,False,0.00000000,41.19637489,,,,Wagner & Whitin (1958),,,success
+MIP02,Lot Sizing Wagner-Whitin,MIP,8,5,"LP-ANN+CMNet (bound b, missing A)",True,True,109.05151367,109.06665802,0.01514435,0.01388733,False,0.00000000,107.14415455,6,0.15,6.124094009399414,Wagner & Whitin (1958),,,success
+MIP03,Fixed-Charge Transport,MIP,8,6,"LP-ANN (no bound, known A)",True,True,3252.39965820,3253.64599609,1.24633789,0.03832056,False,0.00000000,43.58415079,,,,Balinski (1961),,,success
+MIP03,Fixed-Charge Transport,MIP,8,6,"LP-ANN (bound b, known A)",True,True,3431.00366211,3430.97412109,0.02954102,0.00086100,False,0.00000000,43.28721452,,,,Balinski (1961),,,success
+MIP03,Fixed-Charge Transport,MIP,8,6,"LP-ANN+CMNet (bound b, missing A)",True,True,40.79430008,40.79643631,0.00213623,0.00523659,False,0.00000000,107.16444921,9,0.1875,2.5163307189941406,Balinski (1961),,,success
+MIP04,Capacitated Facility Location,MIP,9,7,"LP-ANN (no bound, known A)",True,True,2292.29150391,2292.64135742,0.34985352,0.01526217,False,0.00000000,43.40457988,,,,Khumawala (1972),,,success
+MIP04,Capacitated Facility Location,MIP,9,7,"LP-ANN (bound b, known A)",True,True,1919.52368164,1922.65405273,3.13037109,0.16308062,False,0.00000000,42.49378085,,,,Khumawala (1972),,,success
+MIP04,Capacitated Facility Location,MIP,9,7,"LP-ANN+CMNet (bound b, missing A)",True,True,28.56015587,28.55959320,0.00056267,0.00197011,True,0.00000000,88.51486087,11,0.1746031746031746,1.2429862022399902,Khumawala (1972),,,success
+MIP05,Job-Shop Scheduling (2x3),MIP,10,8,"LP-ANN (no bound, known A)",True,True,2429.84057617,2437.89746094,8.05688477,0.33158080,False,0.00000000,42.91937590,,,,Manne (1960),,,success
+MIP05,Job-Shop Scheduling (2x3),MIP,10,8,"LP-ANN (bound b, known A)",True,True,2606.98999023,2607.52978516,0.53979492,0.02070568,False,0.00000000,43.25710583,,,,Manne (1960),,,success
+MIP05,Job-Shop Scheduling (2x3),MIP,10,8,"LP-ANN+CMNet (bound b, missing A)",True,True,2210.44897461,2210.73974609,0.29077148,0.01315441,False,0.00000000,120.26109123,15,0.1875,0.9050195217132568,Manne (1960),,,success
+MIP06,Unit Commitment (3-gen),MIP,6,8,"LP-ANN (no bound, known A)",True,True,6775.10205078,6777.12841797,2.02636719,0.02990903,False,0.00000000,43.92291379,,,,Garver (1963),,,success
+MIP06,Unit Commitment (3-gen),MIP,6,8,"LP-ANN (bound b, known A)",True,True,7522.46630859,7518.22460938,4.24169922,0.05638708,False,0.00000000,43.42146635,,,,Garver (1963),,,success
+MIP06,Unit Commitment (3-gen),MIP,6,8,"LP-ANN+CMNet (bound b, missing A)",True,True,115.42414856,115.42588043,0.00173187,0.00150044,False,0.00000000,106.90029621,8,0.16666666666666666,2.9891834259033203,Garver (1963),,,success
+MIP07,Vehicle Routing (CVRP),MIP,12,10,"LP-ANN (no bound, known A)",True,True,2335.68432617,2335.72802734,0.04370117,0.00187102,False,0.00000000,42.92193341,,,,Dantzig & Ramser (1959),,,success
+MIP07,Vehicle Routing (CVRP),MIP,12,10,"LP-ANN (bound b, known A)",True,True,2270.35595703,2270.26025391,0.09570312,0.00421534,False,0.00000000,43.13648343,,,,Dantzig & Ramser (1959),,,success
+MIP07,Vehicle Routing (CVRP),MIP,12,10,"LP-ANN+CMNet (bound b, missing A)",True,True,1833.05554199,1831.51940918,1.53613281,0.08380176,False,0.00000000,108.23496175,17,0.14166666666666666,1.183555245399475,Dantzig & Ramser (1959),,,success
+MIP08,Supply Chain Design (14),MIP,14,10,"LP-ANN (no bound, known A)",True,True,4183.19335938,4183.18115234,0.01220703,0.00029181,False,0.00000000,43.25724936,,,,Geoffrion & Graves (1974),,,success
+MIP08,Supply Chain Design (14),MIP,14,10,"LP-ANN (bound b, known A)",True,True,4196.03515625,4197.46777344,1.43261719,0.03414216,False,0.00000000,43.85606074,,,,Geoffrion & Graves (1974),,,success
+MIP08,Supply Chain Design (14),MIP,14,10,"LP-ANN+CMNet (bound b, missing A)",True,True,3642.39062500,3642.43554688,0.04492188,0.00123331,False,0.00000000,107.96412396,25,0.17857142857142858,1.1652719974517822,Geoffrion & Graves (1974),,,success
+MIP09,Project Selection (15),MIP,15,12,"LP-ANN (no bound, known A)",True,True,2494.87402344,2494.88964844,0.01562500,0.00062628,False,0.00000000,43.20823693,,,,Lorie & Savage (1955),,,success
+MIP09,Project Selection (15),MIP,15,12,"LP-ANN (bound b, known A)",True,True,2408.13549805,2408.22949219,0.09399414,0.00390319,False,0.00000000,43.83937192,,,,Lorie & Savage (1955),,,success
+MIP09,Project Selection (15),MIP,15,12,"LP-ANN+CMNet (bound b, missing A)",True,True,666.74279785,663.43005371,3.31274414,0.49685488,False,0.00000000,109.15487456,24,0.13333333333333333,1.4190601110458374,Lorie & Savage (1955),,,success
+MIP10,Large-Scale MIP (20),MIP,20,15,"LP-ANN (no bound, known A)",True,True,6054.41894531,6063.97753906,9.55859375,0.15787797,False,0.00000000,44.21454144,,,,Nemhauser & Wolsey (1988),,,success
+MIP10,Large-Scale MIP (20),MIP,20,15,"LP-ANN (bound b, known A)",True,True,5998.61181641,5996.41503906,2.19677734,0.03662143,False,0.00000000,45.32790470,,,,Nemhauser & Wolsey (1988),,,success
+MIP10,Large-Scale MIP (20),MIP,20,15,"LP-ANN+CMNet (bound b, missing A)",True,True,5285.06738281,5284.01855469,1.04882812,0.01984512,False,0.00000000,114.54041696,39,0.13,1.4417580366134644,Nemhauser & Wolsey (1988),,,success
